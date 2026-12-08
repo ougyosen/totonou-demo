@@ -1,0 +1,2242 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>整える 伴走アプリ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* Layout: 左にデモ操作パネル、右にスマホ型アプリ。アプリは1カラム＋下部タブ。スマホ幅ではアプリが全幅、パネルは折りたたみ */
+:root{
+  --page:#ECE9E2; --bg:#F8F7F4; --surface:#FFFFFF; --surface-2:#F0EEE8; --line:#E3DFD6;
+  --ink:#1F2A24; --ink-2:#5E6862; --green:#42614F; --green-soft:#E2EAE4; --terra:#B4654E; --terra-soft:#F6E7E0;
+  --on-accent:#FFFFFF; --frame:#26302A; --shadow:rgba(31,42,36,.35);
+  --font-body:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;
+  --font-display:"Zen Maru Gothic","Noto Sans JP","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --gut:max(16px, env(safe-area-inset-left, 0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0E1210; --bg:#161B18; --surface:#1F2622; --surface-2:#27302B; --line:#343E38;
+  --ink:#E8ECE8; --ink-2:#A3ADA7; --green:#8FB89F; --green-soft:#24342B; --terra:#E39A83; --terra-soft:#3B2820;
+  --on-accent:#0F1A14; --frame:#323B36; --shadow:rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0E1210; --bg:#161B18; --surface:#1F2622; --surface-2:#27302B; --line:#343E38;
+  --ink:#E8ECE8; --ink-2:#A3ADA7; --green:#8FB89F; --green-soft:#24342B; --terra:#E39A83; --terra-soft:#3B2820;
+  --on-accent:#0F1A14; --frame:#323B36; --shadow:rgba(0,0,0,.6); color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.4}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h1,h2,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fine{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.center{text-align:center}
+
+/* ---------- ページ全体 ---------- */
+.page{display:grid;grid-template-columns:minmax(260px,330px) 390px;gap:48px;justify-content:center;align-items:start;padding-block:28px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.console-wrap{position:sticky;top:24px}
+.console-wrap>summary{display:none}
+.console{display:flex;flex-direction:column;gap:20px}
+.con-eyebrow{font-size:12px;font-weight:700;color:var(--terra);letter-spacing:.06em}
+.con-title{font-family:var(--font-display);font-size:23px;line-height:1.35;text-wrap:balance}
+.con-lead{font-size:13px;color:var(--ink-2);margin-top:6px}
+.con-h{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.08em;margin-bottom:8px}
+.stages{display:flex;flex-direction:column;gap:2px}
+.stage{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid transparent;background:transparent}
+.stage:hover{background:var(--surface)}
+.stage.on{background:var(--surface);border-color:var(--line)}
+.stage-n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+.stage.on .stage-n{background:var(--green);border-color:var(--green);color:var(--on-accent)}
+.stage-t b{display:block;font-size:14px}
+.stage-t small{display:block;font-size:12px;color:var(--ink-2);line-height:1.5}
+.con-now{font-family:var(--font-display);font-size:19px;font-weight:700;margin-bottom:8px}
+.con-row{display:flex;align-items:center;gap:8px}
+.con-daycount{flex:1;text-align:center;font-size:13px;color:var(--ink-2)}
+.btn-sm,.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
+.btn-sm.danger{color:var(--terra);border-color:var(--terra)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:4px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--on-accent)}
+.seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;padding:7px 8px;border-radius:999px;border:0;background:transparent;font-size:13px;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px var(--shadow)}
+.con-fine{font-size:12px;color:var(--ink-2);margin-top:8px;line-height:1.6}
+.con-reset .con-row{margin-top:8px}
+
+/* ---------- スマホ枠 ---------- */
+.phone{position:relative;width:390px;height:min(844px, calc(100vh - 56px));min-height:640px;border-radius:46px;border:10px solid var(--frame);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 40px 70px -40px var(--shadow)}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 28px 2px;font-size:13px;font-weight:700}
+.sb-day{font-size:11.5px;color:var(--ink-2);font-weight:500}
+.app{flex:1;display:flex;flex-direction:column;min-height:0}
+.app-header{flex:none;background:var(--bg)}
+.app.is-partner .app-header{background:var(--terra-soft)}
+.app-main{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.pad{padding:4px 16px 24px}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- ヘッダー・タブ ---------- */
+.hd{display:flex;align-items:center;gap:10px;padding:10px 16px 12px}
+.hd-text{flex:1;min-width:0}
+.hd-eyebrow{font-size:12px;font-weight:700;color:var(--terra)}
+.hd-title{font-family:var(--font-display);font-size:21px;line-height:1.35;text-wrap:balance}
+.hd-back{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);display:grid;place-items:center;flex:none}
+.hd-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pt-chip{flex:none;border:0;background:var(--green-soft);color:var(--green);font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px}
+.ob-hd{justify-content:center}
+.tabbar{flex:none;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom, 0px))}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;font-size:10.5px;color:var(--ink-2);padding:4px 0}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--green);font-weight:700}
+.tab .dot{position:absolute;top:3px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--terra)}
+
+/* ---------- 共通部品 ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card-hd h2,.card-title{font-size:15px;font-weight:700}
+.card-title{margin-bottom:6px}
+.sec-h{font-size:15px;font-weight:700;margin-top:6px;display:flex;align-items:baseline;gap:6px}
+.eyebrow{font-size:12px;font-weight:700;color:var(--terra)}
+.btn{display:block;width:100%;padding:13px 18px;border-radius:999px;border:1.5px solid var(--green);background:var(--green);color:var(--on-accent);font-weight:700;font-size:15px;text-align:center}
+.btn.sm{display:inline-block;width:auto;padding:8px 16px;font-size:13.5px}
+.btn.xs{display:inline-block;width:auto;padding:5px 12px;font-size:12.5px}
+.btn.ghost{background:transparent;color:var(--green)}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.link{border:0;background:none;color:var(--green);font-size:13px;font-weight:700;padding:0}
+.pill{flex:none;font-size:11.5px;font-weight:700;background:var(--green-soft);color:var(--green);padding:2px 9px;border-radius:999px}
+.pill.terra{background:var(--terra-soft);color:var(--terra)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;background:var(--surface-2);color:var(--ink-2);padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.ai-badge{display:inline-block;flex:none;font-size:10.5px;font-weight:700;background:var(--green);color:var(--on-accent);padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.big{font-family:var(--font-display);font-size:42px;font-weight:700;line-height:1.05}
+.big span{font-size:14px;color:var(--ink-2);margin-left:3px;font-weight:500}
+.big.muted{font-size:26px;color:var(--ink-2)}
+.delta{font-size:13px;font-weight:700}
+.delta.up{color:var(--green)}
+.delta.down{color:var(--terra)}
+.terra{color:var(--terra)}
+.select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.field-label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 6px}
+
+/* ---------- ホーム ---------- */
+.banners{display:flex;flex-direction:column;gap:8px}
+.banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--terra-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:500}
+.banner span:nth-child(2){flex:1}
+.banner-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--terra)}
+.banner svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--terra);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.phase-pill{font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.phase-pill.fast{background:var(--terra-soft);color:var(--terra)}
+.pbar{position:relative;display:flex;gap:3px;height:10px}
+.pbar i{border-radius:5px;background:var(--green-soft)}
+.pbar i.fast{background:var(--terra)}
+.pmark{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid var(--surface);transform:translate(-50%,-50%);box-shadow:0 1px 4px var(--shadow)}
+.plabels{display:flex;gap:3px;margin-top:6px}
+.plabels span{text-align:center;font-size:11px;color:var(--ink-2);min-width:0}
+.score-card{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.meal-mini li{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.meal-mini li:first-child{border-top:0}
+.meal-mini .t{font-size:12.5px;color:var(--ink-2)}
+.meal-mini .is-done .n{color:var(--ink-2)}
+.meal-mini .ok,.meal-mini .next{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.meal-mini .next{background:var(--terra-soft);color:var(--terra)}
+.care-mini p+p{margin-top:2px}
+.care-mini.cta .btn{margin-top:10px}
+.cheers{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cheers li{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.cheer-bubble{display:inline-block;background:var(--green-soft);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:14px}
+.partner-mini .fine{margin-bottom:10px}
+.done-card{background:var(--green-soft);border-color:transparent}
+.done-card h2{font-family:var(--font-display);font-size:18px;margin:2px 0 6px}
+
+/* ---------- 10秒記録・スタンプ ---------- */
+.stamp-row+.stamp-row{margin-top:14px}
+.stamp-label{display:flex;align-items:baseline;gap:4px;font-size:14px;margin-bottom:6px}
+.stamp-val{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green)}
+.stamps{display:flex;gap:6px}
+.stamp{flex:1;max-width:60px;aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:var(--surface-2);display:grid;place-items:center;padding:0}
+.stamp.on{border-color:var(--green);background:var(--green-soft)}
+.face{display:block}
+.face.lv1,.face.lv2{color:var(--terra)}
+.face.lv3{color:var(--ink-2)}
+.face.lv4,.face.lv5{color:var(--green)}
+.health-row{display:flex;flex-direction:column;background:var(--green-soft);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--ink-2);margin-bottom:14px}
+.health-row b{font-size:13.5px;color:var(--ink)}
+.rec-result{text-align:center;padding:6px 0 4px}
+.ai-mini{display:flex;gap:4px;align-items:flex-start;background:var(--green-soft);border-radius:14px;padding:12px;margin-top:14px;font-size:14px}
+
+/* ---------- オンボーディング ---------- */
+.ob-dots{display:flex;gap:6px;padding:4px 0}
+.ob-dots span{width:24px;height:4px;border-radius:2px;background:var(--line)}
+.ob-dots span.on{background:var(--green)}
+.ob-hero{padding:8px 0 18px}
+.ob-kicker{font-size:13px;font-weight:700;color:var(--terra)}
+.ob-title{font-family:var(--font-display);font-size:29px;line-height:1.4;margin:6px 0 10px;text-wrap:balance}
+.ob-lead{font-size:14.5px;color:var(--ink-2)}
+.ob-phases{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+.ob-phases li{border-left:3px solid var(--green-soft);padding:6px 0 6px 12px}
+.ob-phases li.mid{border-left-color:var(--terra)}
+.ob-phases b{display:block;font-size:14.5px}
+.ob-phases span{font-size:13px;color:var(--ink-2)}
+.ob-note{background:var(--green-soft);border-radius:16px;padding:14px;font-size:13.5px}
+.ob-note b{display:block;margin-bottom:2px}
+.ob-h{font-family:var(--font-display);font-size:21px;line-height:1.4;margin:8px 0 4px}
+.ob-h.sm{font-size:17px;margin-top:20px}
+.ob-sub{font-size:13px;color:var(--ink-2);margin-bottom:14px}
+.ob-score{margin-top:14px;text-align:center;font-size:14px}
+.ob-score b{font-family:var(--font-display);font-size:32px;margin:0 4px;color:var(--green)}
+.ob-score span{color:var(--ink-2)}
+.ob-foot{flex:none;display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--line);background:var(--bg)}
+.ob-foot .btn{flex:1}
+.ob-foot .btn.ghost{flex:0 0 96px}
+.course-list{display:flex;flex-direction:column;gap:10px}
+.course{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px}
+.course.on{border-color:var(--green);background:var(--green-soft)}
+.course-top{display:flex;justify-content:space-between;align-items:center}
+.course-top b{font-size:16px}
+.course-len{font-size:12px;font-weight:700;color:var(--green);background:var(--surface);border:1px solid var(--line);padding:1px 9px;border-radius:999px}
+.course-split{display:flex;gap:2px;height:6px;margin:4px 0}
+.course-split i{border-radius:3px;background:var(--line)}
+.course-split i.mid{background:var(--terra)}
+.course-meta,.course-kit{font-size:12.5px;color:var(--ink-2)}
+.course-note{font-size:13.5px}
+.course-price{font-weight:700;font-size:14px}
+.toggle-card{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle-card b{font-size:14px}
+.switch{position:relative;flex:none;width:50px;height:30px;border-radius:15px;border:0;background:var(--line);padding:0}
+.switch span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px var(--shadow);transition:transform .2s}
+.switch.on{background:var(--green)}
+.switch.on span{transform:translateX(20px)}
+.share-preview{background:var(--surface-2);border-color:transparent;display:flex;flex-direction:column;gap:6px}
+.sp-phase{font-size:14px}
+.sp-phase b{font-family:var(--font-display);font-size:18px;color:var(--terra)}
+
+/* ---------- 食事 ---------- */
+.steps{display:flex;gap:4px;margin:4px 0 10px}
+.steps li{flex:1;font-size:11px;color:var(--ink-2);text-align:center;padding-top:8px;border-top:4px solid var(--line)}
+.steps li.on{border-top-color:var(--green);color:var(--ink)}
+.timeline li{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0;padding-top:4px}
+.tl-time{font-size:13px;font-weight:700;color:var(--terra);padding-top:1px}
+.tl-body{min-width:0}
+.tl-body b{font-size:14.5px}
+.how{font-size:12px;color:var(--green);margin-top:2px}
+.timeline .is-done .tl-body b{color:var(--ink-2)}
+.check{flex:none;border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;font-size:12.5px;font-weight:700;padding:5px 12px}
+.check.on{background:var(--green);color:var(--on-accent)}
+.family-dish{font-size:14px;margin-bottom:8px}
+.family-mine{background:var(--green-soft);border-radius:12px;padding:10px 12px;font-size:13.5px}
+
+/* ---------- ケア ---------- */
+.rec-days{display:flex;gap:6px;margin-top:12px}
+.rec-days span{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2)}
+.rec-days span.on{background:var(--terra-soft);color:var(--terra);font-weight:700}
+.rec-days small{display:block;font-size:10.5px}
+.booking-shop{display:flex;flex-direction:column}
+.booking-shop b{font-size:15px}
+.booking-when{font-family:var(--font-display);font-size:19px;font-weight:700;margin-top:6px}
+.booking .btn{margin-top:10px}
+.review{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.review .stamps{margin-top:8px}
+.review-done{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.shop .card-hd b{font-size:15px}
+.shop p+p{margin-top:2px}
+.price{font-size:13px;font-weight:700;color:var(--terra)}
+.coupon{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin-top:10px;flex-wrap:wrap}
+.coupon code{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:700;letter-spacing:.04em;user-select:all;min-width:0}
+
+/* ---------- スコア ---------- */
+.chart-wrap{margin:4px -4px 6px}
+.chart{display:block;width:100%;height:auto}
+.chart .band.prep,.chart .band.rec{fill:var(--green-soft)}
+.chart .band.rec{opacity:.6}
+.chart .band.fast{fill:var(--terra-soft)}
+.chart .band-l{fill:var(--ink-2);font-size:11px;font-weight:700}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--ink-2);font-size:10px}
+.chart .area{fill:var(--green);opacity:.12}
+.chart .line{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .valley{fill:var(--terra);stroke:var(--surface);stroke-width:2}
+.chart .valley-l{fill:var(--terra);font-size:11px;font-weight:700}
+.chart .now{fill:var(--green);stroke:var(--surface);stroke-width:2.5}
+.chart .now-l{fill:var(--ink);font-size:12px;font-weight:700}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stat-row b{display:block;font-family:var(--font-display);font-size:26px}
+.items li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.items li:first-child{border-top:0}
+.it-v{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.report{background:var(--green-soft);border-color:transparent}
+.report h2{font-family:var(--font-display);font-size:19px;margin:2px 0 10px}
+.ba{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:12px;text-align:center}
+.ba b{display:block;font-family:var(--font-display);font-size:36px;line-height:1.1}
+.ba-arrow{font-size:22px;color:var(--terra)}
+.report-list{display:flex;flex-direction:column;gap:4px;font-size:13.5px;margin-bottom:12px}
+
+/* ---------- 共有・ポイント・夫の画面 ---------- */
+.msg-opts{display:flex;flex-direction:column;gap:8px}
+.msg-opt{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:14px}
+.msg-opt.on{border-color:var(--green);background:var(--green-soft)}
+.pt-hero{text-align:center}
+.kv li,.rewards li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv li:first-child,.rewards li:first-child{border-top:0}
+.kv small,.rewards small{display:block;font-size:11.5px;color:var(--ink-2)}
+.kv b{color:var(--green)}
+.cheer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cheer-btn{padding:12px 10px;border-radius:14px;border:0;background:var(--terra-soft);color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.45}
+.cheer-bubble.in{background:var(--surface-2);border-radius:4px 16px 16px 16px}
+
+/* ---------- チャット ---------- */
+.chat{display:flex;flex-direction:column;gap:12px;padding:6px 16px 16px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg>div{min-width:0;max-width:82%}
+.msg p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.7}
+.msg.ai p{background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:10px 13px}
+.msg.me{justify-content:flex-end}
+.msg.me p{max-width:82%;background:var(--green);color:var(--on-accent);border-radius:18px 6px 18px 18px;padding:10px 13px}
+.msg-at{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);margin-top:3px}
+.live-tag{font-size:10px;font-weight:700;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:0 6px}
+.ai-avatar{flex:none;width:32px;height:32px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.ai-avatar svg{width:17px;height:17px;fill:none;stroke:var(--on-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msg-note{align-self:center;max-width:94%;font-size:11.5px;color:var(--ink-2);border:1px dashed var(--terra);border-radius:10px;padding:6px 10px;line-height:1.55}
+.msg-note span{font-weight:700;color:var(--terra);margin-right:6px}
+.msg-card{background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.msg-card .btn{margin-top:8px;align-self:flex-start}
+.typing{display:flex;gap:4px;align-items:center;height:42px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-2);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chat-foot{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:8px 12px 10px}
+.qr{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.qr-btn{flex:none;white-space:nowrap;border:1.5px solid var(--green);background:var(--surface);color:var(--green);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.chat-form{display:flex;gap:8px}
+.chat-input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 16px;font-size:15px}
+.send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--green);display:grid;place-items:center}
+.send svg{width:20px;height:20px;fill:none;stroke:var(--on-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 通知・トースト・シート ---------- */
+.push{position:absolute;top:40px;left:10px;right:10px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px -12px var(--shadow);font-size:13.5px;animation:drop .35s ease-out}
+.push-app{display:block;font-size:11px;font-weight:700;color:var(--green)}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:40;max-width:90%;width:max-content;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:13px;text-align:center}
+.sheet-root{position:absolute;inset:0;z-index:50}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(10,14,12,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom, 0px));animation:up .3s ease-out}
+.sheet-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sheet-hd h2{font-family:var(--font-display);font-size:19px}
+.sheet-body p+p{margin-top:8px}
+.sheet-foot{margin-top:16px}
+.icon-btn{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);font-size:18px;line-height:1}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes drop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- ゴール設定・デートプラン ---------- */
+.course-top{gap:8px;align-items:flex-start}
+.course-top b{font-size:15.5px;line-height:1.45}
+.course-len{flex:none;white-space:nowrap}
+.date-note{font-size:13.5px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--terra-soft)}
+.date-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:10px 0 6px}
+.date-bar i{display:block;height:100%;background:var(--terra)}
+.date-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.date-list li{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.date-list .btn{align-self:flex-start;margin-top:6px}
+
+.gift-note{background:var(--terra-soft)}
+.gift-note p{margin:0 0 2px}
+
+/* ---------- レシピ・食事キット ---------- */
+.recipe-link{display:block;margin-top:4px;font-size:12.5px}
+.recipe-h{font-size:13.5px;font-weight:700;margin:14px 0 4px}
+.recipe-steps{list-style:decimal;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6}
+.recipe-set+.recipe-set{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.ahead{background:var(--green-soft);border-color:transparent}
+.ob-kit{margin-top:12px}
+.ob-kit .field-label:first-child{margin-top:0}
+.plan-opts{display:flex;flex-direction:column;gap:8px}
+.plan-opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);cursor:pointer}
+.plan-opt:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+.plan-opt.off{opacity:.55;cursor:default}
+.plan-opt input{margin-top:4px;accent-color:var(--green)}
+.plan-opt b{display:block;font-size:14.5px}
+.plan-opt small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px;line-height:1.5}
+.kit-cancel{margin-top:8px}
+.sheet-body ol+p,.sheet-body ul+p{margin-top:10px}
+
+/* ---------- サポートポイント・デートの承認 ---------- */
+.approve{border-radius:14px;background:var(--terra-soft);padding:12px;margin-top:10px}
+.approve .row-btns{margin-top:10px}
+.date-cost{font-size:12.5px;color:var(--ink-2)}
+.date-cost b{color:var(--ink)}
+
+/* ---------- 体調別メニュー ---------- */
+.pat-name{font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--terra);margin-bottom:4px}
+.pat-card .chips{margin-top:6px}
+.pat-card .btn{margin-top:10px}
+.pat-label{margin-top:12px}
+.pat-tip{margin-top:8px}
+.pat-pill{margin-left:auto;margin-right:8px}
+.pat-result{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px}
+
+/* ---------- スマホ幅 ---------- */
+@media (max-width: 899px){
+  body{background:var(--bg)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+  .page{display:block;padding-block:0}
+  .console-wrap{position:static;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+  .console-wrap>summary{display:block;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
+  .console-wrap .console{padding:4px 16px 16px}
+  .phone{width:auto;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none;overflow:visible;margin-inline:calc(-1 * var(--gut))}
+  .statusbar{padding:6px var(--gut) 0}
+  .app-header{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5}
+  .app-main{overflow:visible}
+  .pad,.chat{padding-left:var(--gut);padding-right:var(--gut)}
+  .hd{padding-left:var(--gut);padding-right:var(--gut)}
+  .tabbar{position:sticky;bottom:0;z-index:5}
+  .chat-foot{position:sticky;bottom:62px;z-index:5;padding-left:var(--gut);padding-right:var(--gut)}
+  .ob-foot{position:sticky;bottom:0;z-index:5;padding-left:var(--gut);padding-right:var(--gut)}
+  .push{position:fixed;top:calc(10px + env(safe-area-inset-top, 0px))}
+  .toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+  .sheet-root{position:fixed}
+}
+</style>
+
+<div class="page">
+  <details class="console-wrap" id="consoleWrap">
+    <summary>デモ操作パネル（段階・日時の切り替え）</summary>
+    <div id="console" class="console"></div>
+  </details>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="statusbar" id="statusbar"></div>
+      <div id="app" class="app"></div>
+      <div id="push" class="push" hidden></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="sheet" class="sheet-root" hidden></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* data.js */
+/* 「整える」MVPデモ: 固定データ（すべて架空） */
+window.T = window.T || {};
+
+T.USER = { name: "美咲", fullName: "佐藤 美咲", age: 38, partner: "健太" };
+
+/* ゴール設定。期間はゴールごとに決まる（name は画面のあちこちに出る短い名前） */
+T.COURSES = {
+  light: {
+    id: "light", name: "朝のすっきり", goal: "朝のだるさを軽くしたい", length: "2週間", total: 14, prep: 4, fast: 3, rec: 7, recKit: 2,
+    kit: "非固形食 3日分（9食）＋回復食 2日分",
+    note: "まずは短い期間で、無理なく試したい方に",
+  },
+  standard: {
+    id: "standard", name: "疲れにくい毎日", goal: "夕方まで余力が続く毎日にしたい", length: "3週間", total: 21, prep: 7, fast: 3, rec: 11, recKit: 4,
+    kit: "非固形食 3日分（9食）＋回復食 4日分",
+    note: "準備1週間で、無理なく実践へ",
+  },
+  deep: {
+    id: "deep", name: "整う習慣", goal: "整える習慣を身につけたい", length: "1ヶ月", total: 28, prep: 10, fast: 3, rec: 15, recKit: 6,
+    kit: "非固形食 3日分（9食）＋回復食 6日分＋温活スープ",
+    note: "回復期を長くとって、習慣にしたい方に",
+  },
+};
+
+T.PHASE_NAME = { before: "開始前", prep: "準備", fast: "実践", rec: "回復", done: "完了後" };
+
+/* 10秒スタンプ記録の5項目。レベル1〜5（5がいちばん良い） */
+T.LOG_ITEMS = [
+  { key: "body", label: "からだ", levels: ["重い", "やや重い", "ふつう", "軽い", "すっきり"] },
+  { key: "skin", label: "むくみ・肌", levels: ["むくみ大", "ややむくむ", "ふつう", "いい感じ", "つるん"] },
+  { key: "mood", label: "気分", levels: ["イライラ", "ざわざわ", "ふつう", "おだやか", "ごきげん"] },
+  { key: "hunger", label: "空腹感", levels: ["つらい", "かなり", "ほどほど", "少し", "平気"] },
+  { key: "sleep", label: "眠り", levels: ["眠れず", "浅い", "ふつう", "よく眠れた", "ぐっすり"] },
+];
+
+/* フェーズ別の1日3食 */
+T.MEALS = {
+  prep: [
+    { slot: "morning", time: "07:30", name: "甘酒と豆乳のホットドリンク", note: "朝の胃腸をゆっくり起こす", how: "自宅で用意（レシピ付き）" },
+    { slot: "noon", time: "12:30", name: "具だくさん味噌汁と小さめおにぎり", note: "腹八分目で胃を休める練習", how: "自宅で用意（レシピ付き）" },
+    { slot: "night", time: "19:00", name: "家族ごはんから取り分け", note: "味付け前に自分の分を取り分ける", how: "下の取り分け提案を参照" },
+  ],
+  fast: [
+    { slot: "morning", time: "07:30", name: "果実と麹のスムージー", note: "爽やかな目覚めのビタミン補給", how: "よく振ってそのまま。冷やしすぎない", kit: true },
+    { slot: "noon", time: "12:30", name: "旬野菜の濃厚ポタージュ", note: "温かいとろみで午後の活力に", how: "湯せん5分、または600Wで2分", kit: true },
+    { slot: "night", time: "19:00", name: "鰹と生姜の発酵ブロス", note: "豊かな香りで夕食時も大満足", how: "湯せん5分、または600Wで1分30秒", kit: true },
+  ],
+  rec: [
+    { slot: "morning", time: "07:30", name: "発酵出汁のおかゆ", note: "やさしく胃腸を目覚めさせる", how: "600Wで2分（回復食キット）", kit: true },
+    { slot: "noon", time: "12:30", name: "豆腐と青菜のすり流し", note: "たんぱく質を少しずつ戻す", how: "湯せん5分（回復食キット）", kit: true },
+    { slot: "night", time: "19:00", name: "家族ごはんから取り分け", note: "よく噛んで、量は腹七分目", how: "下の取り分け提案を参照" },
+  ],
+};
+
+/* 家族の夕食からの取り分け提案（日替わり） */
+T.FAMILY = [
+  { family: "鶏と根菜の和風ポトフ", mine: "味付け前に取り分けて、スープを多めに。塩は最後にひとつまみ。", min: 25 },
+  { family: "鮭のちゃんちゃん焼き", mine: "バターとみそは家族の分だけ。自分は蒸した鮭と野菜をポン酢で。", min: 20 },
+  { family: "豚しゃぶサラダ", mine: "ごまだれの代わりに、大根おろしと柑橘で。", min: 15 },
+  { family: "甘口カレー", mine: "ルウを入れる前の野菜スープを取り分けて。", min: 30 },
+  { family: "肉じゃが", mine: "砂糖を入れる前に、じゃがいもと玉ねぎを出汁ごと取り分けて。", min: 30 },
+];
+
+/* 提携店（架空） */
+T.SHOPS = [
+  { id: "terra", name: "Salon Terra 恵比寿", kind: "エステ", menu: "デトックス・リンパケア 60分", price: "12,000円 → 9,800円", coupon: "TOTONOU-ESTE", area: "恵比寿駅 徒歩4分" },
+  { id: "mori", name: "ほぐしの杜 表参道", kind: "整体", menu: "全身ほぐし＋骨盤調整 50分", price: "8,000円 → 6,400円", coupon: "TOTONOU-SEITAI", area: "表参道駅 徒歩3分" },
+  { id: "yasu", name: "やすらぎ整体院 二子玉川", kind: "整体", menu: "ヘッドスパ＋肩首ケア 40分", price: "6,500円 → 5,200円", coupon: "TOTONOU-HEAD", area: "二子玉川駅 徒歩6分" },
+];
+
+/* 夫が送れる応援スタンプ */
+T.CHEERS = ["おつかれさま！", "今日の夕飯はぼくが作るよ", "応援してるよ", "子どもとお風呂入っておくね"];
+
+/* 美咲さんが夫に送る一言 */
+T.SHARE_MESSAGES = {
+  prep: "準備期に入ったよ。夕飯の取り分けに協力してくれるとうれしいな",
+  fast: "今日は実践中でいちばんの山場。夕飯お願いできる？",
+  rec: "回復期に入ったよ。体が軽くなってきた！",
+  done: "プログラム完走したよ。応援ありがとう！",
+  before: "これから「整える」プログラムを始めるね",
+};
+
+T.POINT_RULES = [
+  { label: "体調を記録", pt: 10 },
+  { label: "食事をチェック", pt: 5 },
+  { label: "ケアの振り返り", pt: 30 },
+  { label: "プログラム完走", pt: 100 },
+];
+
+T.REWARDS = [
+  { name: "提携店クーポン 500円分", pt: 300 },
+  { name: "次回コース 1,000円引き", pt: 500 },
+  { name: "非固形食 単品セット", pt: 800 },
+];
+
+T.TIME_PRESETS = [
+  { label: "07:30", min: 450 },
+  { label: "12:30", min: 750 },
+  { label: "14:15", min: 855 },
+  { label: "19:00", min: 1140 },
+  { label: "21:00", min: 1260 },
+];
+
+/* サンプルの整いスコア曲線（20〜100）。過去日の記録がないときに使う */
+T.sampleScore = function (phase, idx, len) {
+  if (phase === "before") return 50;
+  if (phase === "prep") return Math.round(52 + (10 * (idx - 1)) / Math.max(1, len - 1));
+  if (phase === "fast") return [56, 38, 64][Math.min(idx - 1, 2)];
+  if (phase === "rec") {
+    const t = (idx - 1) / Math.max(1, len - 1);
+    return Math.round(68 + 16 * (1 - Math.pow(1 - t, 2)));
+  }
+  return 84;
+};
+
+/* 体調別メニューの6パターン。item は10秒記録の項目（2以下のとき選ばれる）。
+   fast は実践期の朝・昼・夜、prep / rec は準備期・回復期の朝・昼。夜は家族ごはんの取り分けで、tip を添える */
+T.MENU_PATTERNS = {
+  standard: {
+    label: "スタンダード", chip: "ふつう", item: null,
+    reason: "大きく気になる体調はないので、基本のメニューです。",
+  },
+  fatigue: {
+    label: "疲れ・だるさケア", chip: "だるい", item: "body",
+    reason: "からだが重い日は、消化にやさしく、ビタミンB群やクエン酸をとりやすい組み合わせにします。",
+    tip: "家族のおかずから、豚肉や鶏肉を少しだけ取り分けて、よく噛んで。",
+    fast: [
+      { name: "柑橘と麹のスムージー", note: "酸味でしゃきっと目覚める" },
+      { name: "かぼちゃと人参の濃厚ポタージュ", note: "やさしい甘みで、ほっとひと息" },
+      { name: "鶏と生姜の発酵ブロス", note: "鶏の旨みと生姜で、体の芯から温める" },
+    ],
+    prep: [
+      { name: "梅干し入りの甘酒ホット", note: "クエン酸と甘みで朝のだるさに" },
+      { name: "豚肉と小松菜の味噌汁と小さめおにぎり", note: "ビタミンB1を含む豚肉を少し" },
+    ],
+    rec: [
+      { name: "梅と発酵出汁のおかゆ", note: "酸味で食欲をやさしく戻す" },
+      { name: "鶏ささみと青菜のすり流し", note: "たんぱく質を少しずつ" },
+    ],
+  },
+  swelling: {
+    label: "むくみケア", chip: "むくみ", item: "skin",
+    reason: "むくみが気になる日は、カリウムを含む野菜や果物と、塩分をおさえた味付けにします。",
+    tip: "味付け前に取り分けて、塩の代わりに柑橘と薬味で。",
+    fast: [
+      { name: "バナナとほうれん草のグリーンスムージー", note: "カリウムを含む果物と野菜で" },
+      { name: "トマトと白いんげん豆のポタージュ", note: "塩分ひかえめ、豆と野菜の甘みで" },
+      { name: "昆布と椎茸の減塩ブロス", note: "旨みで塩分をおさえても満足感" },
+    ],
+    prep: [
+      { name: "バナナと豆乳のホットスムージー", note: "朝のむくみが気になる日に" },
+      { name: "わかめと豆腐の減塩味噌汁と雑穀おにぎり", note: "汁は少なめ、具を多めに" },
+    ],
+    rec: [
+      { name: "小豆入りのやわらかおかゆ", note: "小豆の食物繊維とカリウムを" },
+      { name: "冬瓜と鶏ひき肉のすり流し", note: "水分の多い冬瓜でさっぱり" },
+    ],
+  },
+  mood: {
+    label: "イライラケア", chip: "イライラ", item: "mood",
+    reason: "気分がざわつく日は、発酵食品と香りのよい食材で、ほっとできる組み合わせにします。",
+    tip: "家族のおかずに大葉や柚子、みょうがを足して、自分の分にも香りを。",
+    fast: [
+      { name: "ベリーとヨーグルト麹のスムージー", note: "発酵の酸味と甘みで気分をリセット" },
+      { name: "玉ねぎとじゃがいものハーブポタージュ", note: "やさしい甘みとハーブの香りで" },
+      { name: "柚子と鰹の発酵ブロス", note: "柚子の香りで、夕方のざわざわを鎮める" },
+    ],
+    prep: [
+      { name: "甘さ控えめのホットココア豆乳", note: "温かさと香りでひと息" },
+      { name: "納豆と青菜の味噌汁と小さめおにぎり", note: "発酵食品を朝昼にひとつずつ" },
+    ],
+    rec: [
+      { name: "しらすと発酵出汁のおかゆ", note: "香りのよい出汁で、ゆっくり" },
+      { name: "豆腐とわかめのごま風味すり流し", note: "ごまの香りで満足感を" },
+    ],
+  },
+  hunger: {
+    label: "空腹ケア", chip: "空腹", item: "hunger",
+    reason: "空腹がつらい日は、とろみと食物繊維を多めにして、満足感が続く組み合わせにします。",
+    tip: "家族のおかずの野菜を多めに取り分けて、汁物を先にゆっくり飲んでから。",
+    fast: [
+      { name: "オーツ入り果実と麹のスムージー", note: "とろみで飲みごたえを" },
+      { name: "さつまいもと豆の濃厚ポタージュ", note: "食物繊維たっぷりで満足感が続く" },
+      { name: "くずとろみの鰹生姜ブロス", note: "とろみで、ゆっくり味わえる" },
+    ],
+    prep: [
+      { name: "甘酒オートミール", note: "食物繊維と噛みごたえを" },
+      { name: "具だくさん豚汁と雑穀おにぎり", note: "根菜を多めに、よく噛んで" },
+    ],
+    rec: [
+      { name: "雑穀入りのやわらかおかゆ", note: "少量でも満足感を" },
+      { name: "根菜と豆腐のとろみすり流し", note: "とろみで食べごたえを" },
+    ],
+  },
+  sleep: {
+    label: "ぐっすりケア", chip: "寝不足", item: "sleep",
+    reason: "よく眠れなかった日は、朝しっかり目覚めて、夜は温かくカフェインのないものにします。",
+    tip: "夕食は寝る3時間前までに。カフェインと冷たい飲み物は控えめに。",
+    fast: [
+      { name: "バナナと麹のスムージー", note: "朝の光を浴びながら飲んで、夜の眠りの準備に" },
+      { name: "かぶと豆乳のポタージュ", note: "やさしい味で胃腸を休める" },
+      { name: "生姜と葛の温かいブロス", note: "カフェインなし。寝る2時間前までに" },
+    ],
+    prep: [
+      { name: "ホット豆乳とバナナ", note: "朝にしっかり目覚める" },
+      { name: "鮭と青菜の味噌汁と小さめおにぎり", note: "昼は軽めに、夜に響かないように" },
+    ],
+    rec: [
+      { name: "卵とじの発酵出汁おかゆ", note: "やわらかく、朝からほっと" },
+      { name: "かぶと鶏ひき肉のすり流し", note: "消化にやさしく、夜の眠りを妨げない" },
+    ],
+  },
+};
+
+/* ふたりのデートプラン（架空）。美咲の画面には中身を出さず、夫の画面にだけ届く */
+T.DATE_PLANS = {
+  items: [
+    { id: "dinner", pt: 500, kind: "レストラン", name: "ビストロ 灯（ともしび）恵比寿", detail: "ディナーコース 2名", perk: "乾杯ドリンク付き・10%OFF", code: "TOTONOU-DINNER" },
+    { id: "lunch", pt: 300, kind: "レストラン", name: "和食 こもれび 二子玉川", detail: "個室ランチ 2名", perk: "季節のデザート付き", code: "TOTONOU-LUNCH" },
+    { id: "trip", pt: 800, kind: "旅行", name: "温泉宿 ゆらり 箱根", detail: "1泊2日 2名", perk: "貸切風呂付き・平日5%OFF", code: "TOTONOU-TRIP" },
+  ],
+};
+
+/* 食事キットの契約プラン（任意。契約しなくても全食レシピで作れる） */
+T.KIT_PLANS = {
+  once: { label: "今回のプログラム分", desc: "実践期の非固形食と、回復期はじめの回復食が届きます" },
+  sub: { label: "定期便", desc: "今回分に加えて、毎月の「整える日」用の非固形食1日分が届きます。いつでも解約できます" },
+};
+
+/* レシピ（1人分）。b は作り方の型、ing は「材料 分量」を「、」区切り。steps があれば型より優先 */
+T.RECIPE_BASE = {
+  smoothie: { min: 5, steps: ["材料をすべてミキサーに入れる", "なめらかになるまで30秒ほど回す", "冷やしすぎず、常温でゆっくり飲む"] },
+  potage: { min: 25, steps: ["野菜を薄切りにして、水と一緒に鍋でやわらかくなるまで15分ほど煮る", "火を止めて、ミキサーかブレンダーでなめらかにする", "豆乳や水でのばして温め直し、塩で味をととのえる"] },
+  broth: { min: 20, steps: ["鍋に水と具材を入れて火にかける", "沸いたら弱火にし、アクを取りながら10〜15分煮る", "こして、塩や味噌でごく薄く味をととのえる"] },
+  hotdrink: { min: 5, steps: ["材料を小鍋に入れる", "弱火で混ぜながら、沸騰させないように温める", "マグに注いで、ゆっくり飲む"] },
+  soupset: { min: 15, steps: ["鍋に出汁と具材を入れ、やわらかくなるまで煮る", "火を止めてから味噌を溶き入れる", "ごはんは100gほどの小さめのおにぎりに"] },
+  okayu: { min: 15, steps: ["鍋にごはんと出汁（または水）を入れる", "弱火で、ときどき混ぜながら10分ほど煮る", "具をのせて、味をととのえる"] },
+  surinagashi: { min: 15, steps: ["具材を出汁でやわらかくなるまで煮る", "ブレンダーでなめらかにする（少し粒が残ってもOK）", "温め直して、スプーンでゆっくり"] },
+};
+T.RECIPES = {
+  /* スタンダード */
+  "甘酒と豆乳のホットドリンク": { b: "hotdrink", ing: "甘酒（米麹） 100ml、無調整豆乳 100ml、すりおろし生姜 少々" },
+  "具だくさん味噌汁と小さめおにぎり": { b: "soupset", ing: "出汁 200ml、豆腐 1/4丁、大根・人参 各30g、味噌 小さじ2、ごはん 100g" },
+  "果実と麹のスムージー": { b: "smoothie", ing: "りんご 1/2個、バナナ 1/2本、甘酒（米麹） 50ml、水 50ml" },
+  "旬野菜の濃厚ポタージュ": { b: "potage", ing: "じゃがいも 1/2個、人参 1/3本、玉ねぎ 1/4個、水 150ml、無調整豆乳 50ml、塩 ひとつまみ" },
+  "鰹と生姜の発酵ブロス": { b: "broth", ing: "昆布 5cm、鰹節 5g、生姜 薄切り2枚、白味噌 小さじ1/2、水 300ml", tip: "鰹節は火を止めてから入れ、2分おいてこすと香りが立ちます" },
+  "発酵出汁のおかゆ": { b: "okayu", ing: "ごはん 80g、出汁 200ml、塩麹 小さじ1/2、三つ葉 少々" },
+  "豆腐と青菜のすり流し": { b: "surinagashi", ing: "絹豆腐 1/4丁、小松菜 1株、出汁 150ml、塩 ひとつまみ" },
+  /* 疲れ・だるさケア */
+  "梅干し入りの甘酒ホット": { b: "hotdrink", ing: "甘酒（米麹） 150ml、梅干し 1/2個、お湯 50ml" },
+  "豚肉と小松菜の味噌汁と小さめおにぎり": { b: "soupset", ing: "出汁 200ml、豚もも薄切り 30g、小松菜 1株、味噌 小さじ2、ごはん 100g" },
+  "柑橘と麹のスムージー": { b: "smoothie", ing: "みかん 1個、バナナ 1/2本、甘酒（米麹） 50ml、水 50ml" },
+  "かぼちゃと人参の濃厚ポタージュ": { b: "potage", ing: "かぼちゃ 100g、人参 1/3本、玉ねぎ 1/4個、水 150ml、無調整豆乳 50ml、塩 ひとつまみ" },
+  "鶏と生姜の発酵ブロス": { b: "broth", min: 35, ing: "鶏手羽元 2本、生姜 薄切り3枚、長ねぎの青い部分 1本分、塩麹 小さじ1、水 400ml", tip: "鶏は弱火で25分ほど。スープだけを飲みます" },
+  "梅と発酵出汁のおかゆ": { b: "okayu", ing: "ごはん 80g、出汁 200ml、梅干し 1/2個、塩麹 小さじ1/2" },
+  "鶏ささみと青菜のすり流し": { b: "surinagashi", ing: "鶏ささみ 1/2本、ほうれん草 1株、出汁 150ml、塩 ひとつまみ" },
+  /* むくみケア */
+  "バナナと豆乳のホットスムージー": { b: "hotdrink", ing: "バナナ 1/2本、無調整豆乳 150ml、シナモン 少々", steps: ["バナナと豆乳をミキサーでなめらかにする", "耐熱カップに移し、600Wで1分ほど温める", "シナモンをふって、ゆっくり飲む"] },
+  "わかめと豆腐の減塩味噌汁と雑穀おにぎり": { b: "soupset", ing: "出汁 200ml、豆腐 1/4丁、乾燥わかめ ひとつまみ、味噌 小さじ1と1/2、雑穀ごはん 100g" },
+  "バナナとほうれん草のグリーンスムージー": { b: "smoothie", ing: "バナナ 1本、サラダほうれん草 1株、甘酒（米麹） 30ml、水 100ml" },
+  "トマトと白いんげん豆のポタージュ": { b: "potage", ing: "トマト 1個、白いんげん豆（水煮） 50g、玉ねぎ 1/4個、水 100ml、塩 少々" },
+  "昆布と椎茸の減塩ブロス": { b: "broth", ing: "昆布 5cm、干し椎茸 1枚、水 300ml、白味噌 小さじ1/2", tip: "昆布と椎茸は前の晩から水につけておくと、旨みがよく出ます" },
+  "小豆入りのやわらかおかゆ": { b: "okayu", ing: "ごはん 80g、ゆで小豆（無糖） 大さじ2、水 200ml、塩 ひとつまみ" },
+  "冬瓜と鶏ひき肉のすり流し": { b: "surinagashi", ing: "冬瓜 100g、鶏ひき肉 30g、出汁 150ml、塩 ひとつまみ" },
+  /* イライラケア */
+  "甘さ控えめのホットココア豆乳": { b: "hotdrink", ing: "純ココア 小さじ2、無調整豆乳 150ml、甘酒（米麹） 大さじ2" },
+  "納豆と青菜の味噌汁と小さめおにぎり": { b: "soupset", ing: "出汁 200ml、ひきわり納豆 1/2パック、小松菜 1株、味噌 小さじ2、ごはん 100g" },
+  "ベリーとヨーグルト麹のスムージー": { b: "smoothie", ing: "冷凍ミックスベリー 50g、プレーンヨーグルト 80g、甘酒（米麹） 50ml、水 30ml" },
+  "玉ねぎとじゃがいものハーブポタージュ": { b: "potage", ing: "玉ねぎ 1/2個、じゃがいも 1個、水 150ml、無調整豆乳 50ml、タイム（乾燥） 少々、塩 ひとつまみ" },
+  "柚子と鰹の発酵ブロス": { b: "broth", ing: "昆布 5cm、鰹節 5g、柚子の皮 少々、白味噌 小さじ1/2、水 300ml", tip: "柚子の皮は最後にのせて、香りを楽しんで" },
+  "しらすと発酵出汁のおかゆ": { b: "okayu", ing: "ごはん 80g、出汁 200ml、しらす 大さじ1、塩麹 小さじ1/2" },
+  "豆腐とわかめのごま風味すり流し": { b: "surinagashi", ing: "絹豆腐 1/4丁、乾燥わかめ ひとつまみ、出汁 150ml、白すりごま 小さじ1" },
+  /* 空腹ケア */
+  "甘酒オートミール": { b: "hotdrink", ing: "オートミール 30g、甘酒（米麹） 100ml、水 50ml、きな粉 小さじ1", steps: ["小鍋にオートミール、甘酒、水を入れる", "弱火で混ぜながら2分ほど煮る", "器に盛り、きな粉をふる"] },
+  "具だくさん豚汁と雑穀おにぎり": { b: "soupset", min: 20, ing: "出汁 200ml、豚もも薄切り 30g、大根・人参・ごぼう 各30g、味噌 小さじ2、雑穀ごはん 100g" },
+  "オーツ入り果実と麹のスムージー": { b: "smoothie", ing: "りんご 1/2個、バナナ 1/2本、オートミール 大さじ2、甘酒（米麹） 50ml、水 80ml" },
+  "さつまいもと豆の濃厚ポタージュ": { b: "potage", ing: "さつまいも 80g、ひよこ豆（水煮） 40g、玉ねぎ 1/4個、水 150ml、無調整豆乳 50ml、塩 ひとつまみ" },
+  "くずとろみの鰹生姜ブロス": { b: "broth", ing: "昆布 5cm、鰹節 5g、生姜 薄切り2枚、葛粉（または片栗粉） 小さじ1、水 300ml", tip: "最後に水で溶いた葛を入れ、混ぜながらとろみをつけます" },
+  "雑穀入りのやわらかおかゆ": { b: "okayu", ing: "雑穀ごはん 80g、出汁 200ml、塩 ひとつまみ" },
+  "根菜と豆腐のとろみすり流し": { b: "surinagashi", ing: "大根・人参 各40g、絹豆腐 1/4丁、出汁 150ml、片栗粉 小さじ1/2" },
+  /* ぐっすりケア */
+  "ホット豆乳とバナナ": { b: "hotdrink", ing: "無調整豆乳 150ml、バナナ 1本", steps: ["豆乳を小鍋で、沸騰させないように温める", "マグに注ぐ", "バナナを添えて、よく噛んで食べる"] },
+  "鮭と青菜の味噌汁と小さめおにぎり": { b: "soupset", ing: "出汁 200ml、塩鮭 1/3切れ、小松菜 1株、味噌 小さじ1と1/2、ごはん 100g" },
+  "バナナと麹のスムージー": { b: "smoothie", ing: "バナナ 1本、甘酒（米麹） 50ml、無調整豆乳 80ml" },
+  "かぶと豆乳のポタージュ": { b: "potage", ing: "かぶ 2個、玉ねぎ 1/4個、水 100ml、無調整豆乳 100ml、塩 ひとつまみ" },
+  "生姜と葛の温かいブロス": { b: "broth", ing: "昆布 5cm、生姜 薄切り3枚、葛粉 小さじ1、水 300ml、塩 ひとつまみ", tip: "最後に水で溶いた葛を入れて、とろみをつけます" },
+  "卵とじの発酵出汁おかゆ": { b: "okayu", ing: "ごはん 80g、出汁 200ml、卵 1個、塩麹 小さじ1/2", tip: "溶き卵は最後に回し入れ、ふたをして1分" },
+  "かぶと鶏ひき肉のすり流し": { b: "surinagashi", ing: "かぶ 2個、鶏ひき肉 30g、出汁 150ml、塩 ひとつまみ" },
+};
+
+</script>
+<script>
+/* core.js */
+/* 「整える」MVPデモ: 状態・時間・スコア・トリガー・描画の土台 */
+(function () {
+  const KEY = "totonou-demo-v1";
+
+  const fresh = () => ({
+    v: 1,
+    onboarded: false,
+    ob: { step: 0, baseline: {}, course: "standard", delivery: 2, meal: "recipe", kitPlan: "once", health: true, partner: true },
+    course: "standard",
+    day: 0,
+    min: 1230,
+    screen: "home",
+    view: "user",
+    logs: {},
+    meals: {},
+    booking: null,
+    review: null,
+    points: 0,
+    history: [],
+    chat: [],
+    flags: {},
+    banners: [],
+    cheers: [],
+    shared: false,
+    shareMsg: "",
+    menuPick: {},
+    datePlan: null,
+    kit: null,
+    support: 0,
+    supportLog: {},
+    redeemed: [],
+    aiMode: "live",
+    resetArmed: false,
+  });
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.v === 1) return Object.assign(fresh(), s, { resetArmed: false });
+      }
+    } catch (e) { /* 保存領域が使えない環境ではメモリだけで動かす */ }
+    return fresh();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(T.S)); } catch (e) { /* noop */ }
+  }
+
+  T.S = load();
+  T.fresh = fresh;
+
+  /* ---------- 小さな道具 ---------- */
+  T.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+  T.fmtMin = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  T.course = () => T.COURSES[T.S.course] || T.COURSES.standard;
+  T.shop = (id) => T.SHOPS.find((s) => s.id === id);
+
+  T.phaseOf = (day) => {
+    const c = T.course();
+    if (!T.S.onboarded || day <= 0) return { phase: "before", idx: 0, len: 0 };
+    if (day <= c.prep) return { phase: "prep", idx: day, len: c.prep };
+    if (day <= c.prep + c.fast) return { phase: "fast", idx: day - c.prep, len: c.fast };
+    if (day <= c.total) return { phase: "rec", idx: day - c.prep - c.fast, len: c.rec };
+    return { phase: "done", idx: day - c.total, len: 0 };
+  };
+  T.dayLabel = (day) => {
+    const p = T.phaseOf(day);
+    if (p.phase === "before" || p.phase === "done") return T.PHASE_NAME[p.phase];
+    return T.PHASE_NAME[p.phase] + p.idx + "日目";
+  };
+  T.nowLabel = () => T.dayLabel(T.S.day) + " " + T.fmtMin(T.S.min);
+  T.isPast = (day, min) => day < T.S.day || (day === T.S.day && min <= T.S.min);
+  T.completed = () => T.S.onboarded && (T.S.day > T.course().total || (T.S.day === T.course().total && T.S.min >= 1200));
+
+  /* ---------- 整いスコア ---------- */
+  T.scoreOf = (log) => {
+    if (!log) return null;
+    if (typeof log.score === "number") return log.score;
+    const vals = T.LOG_ITEMS.map((it) => log[it.key]).filter((v) => typeof v === "number");
+    if (vals.length < T.LOG_ITEMS.length) return null;
+    return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 20);
+  };
+  T.sampleLog = (day) => {
+    const p = T.phaseOf(day);
+    const target = T.sampleScore(p.phase, p.idx, p.len);
+    const base = target / 20;
+    const shift = { body: 0, skin: 0.3, mood: -0.2, hunger: p.phase === "fast" ? -0.8 : 0.4, sleep: 0.2 };
+    const log = { sample: true, score: target };
+    T.LOG_ITEMS.forEach((it) => { log[it.key] = Math.max(1, Math.min(5, Math.round(base + shift[it.key]))); });
+    return log;
+  };
+  /* 過去日で本人の記録がない日はサンプルで埋める。今日は本人の記録だけ */
+  T.logFor = (day) => {
+    if (T.S.logs[day]) return T.S.logs[day];
+    if (day === 0) return T.sampleLog(0);
+    if (T.S.onboarded && day < T.S.day) return T.sampleLog(day);
+    return null;
+  };
+  T.todayScore = () => T.scoreOf(T.logFor(T.S.day));
+  T.baseScore = () => T.scoreOf(T.logFor(0));
+
+  /* ---------- 体調に合わせたメニュー ---------- */
+  T.autoPattern = (day) => {
+    const log = T.S.logs[day] || (day < T.S.day ? T.logFor(day) : null);
+    if (!log) return "standard";
+    const order = T.phaseOf(day).phase === "fast" ? ["hunger", "body", "sleep", "skin", "mood"] : ["body", "sleep", "skin", "mood", "hunger"];
+    let best = null;
+    order.forEach((k) => { if (log[k] <= 2 && (!best || log[k] < log[best])) best = k; });
+    if (!best) return "standard";
+    return Object.keys(T.MENU_PATTERNS).find((k) => T.MENU_PATTERNS[k].item === best) || "standard";
+  };
+  T.patternFor = (day) => (T.S.menuPick && T.S.menuPick[day]) || T.autoPattern(day);
+  T.mealsFor = (phase, day) => {
+    const base = T.MEALS[phase];
+    const pat = T.MENU_PATTERNS[T.patternFor(day)];
+    if (!base || !pat || !pat[phase]) return base;
+    return base.map((m, i) => (pat[phase][i] ? Object.assign({}, m, pat[phase][i]) : m.slot === "night" && pat.tip ? Object.assign({}, m, { note: pat.tip }) : m));
+  };
+
+  /* ---------- ポイント・通知 ---------- */
+  T.addPoints = (pt, label) => {
+    T.S.points += pt;
+    T.S.history.unshift({ label, pt, at: T.nowLabel() });
+    T.toast("+" + pt + "pt　" + label);
+  };
+  T.banner = (id, text, go) => {
+    if (T.S.banners.some((b) => b.id === id)) return;
+    T.S.banners.unshift({ id, text, go });
+    T.push(text);
+  };
+  T.aiSay = (text, extra) => T.S.chat.push(Object.assign({ role: "ai", text, at: T.nowLabel() }, extra || {}));
+  T.note = (text) => T.S.chat.push({ role: "note", text });
+
+  /* 時刻が進んだときの自動トリガー（伴走AIの先回り） */
+  T.checkTriggers = () => {
+    const S = T.S;
+    if (!S.onboarded) return;
+    const p = T.phaseOf(S.day);
+    const b = S.booking;
+    if (p.phase === "fast" && p.idx === 2 && S.min >= 840 && !S.flags.d2) {
+      S.flags.d2 = true;
+      T.note("自動検知：実践2日目の午後（好転反応が出やすい時間帯）→ AIから先に声をかける");
+      T.aiSay(T.name() + "さん、実践2日目の午後ですね。ここがいちばんの山場です。いまの調子はどうですか？ひとことでも大丈夫ですよ。");
+      T.banner("d2", "伴走AI：2日目の午後、調子はどうですか？", "chat");
+    }
+    if (b && S.day === b.day && S.min >= 450 && S.min < b.min && !S.flags.remind) {
+      S.flags.remind = true;
+      const shop = T.shop(b.shopId);
+      T.note("リマインド：ケア予約の当日朝");
+      T.aiSay("今日は" + T.fmtMin(b.min) + "から" + shop.name + "ですね。締めつけない服で、行く前に白湯を1杯どうぞ。山場をがんばった体へのご褒美です。");
+      T.banner("remind", "今日 " + T.fmtMin(b.min) + "：" + shop.name, "care");
+    }
+    if (b && !S.review && T.isPast(b.day, b.min + 90) && !S.flags.reviewAsk) {
+      S.flags.reviewAsk = true;
+      T.aiSay("施術おつかれさまでした！体の軽さはどうですか？ケアのページで10秒だけ振り返ると、ご褒美の記憶として残りますよ。");
+      T.banner("review", "ケアの振り返り（10秒）をしましょう", "care");
+    }
+    if (T.completed() && !S.flags.done) {
+      S.flags.done = true;
+      T.addPoints(100, "プログラム完走");
+      T.aiSay(T.name() + "さん、完走おめでとうございます。山場を越えたこと、ちゃんと体が覚えています。振り返りレポートをいっしょに見てみませんか？");
+      T.banner("done", "完走おめでとうございます！振り返りレポートが届きました", "score");
+    }
+  };
+  T.name = () => T.USER.name;
+
+  /* ---------- 時間操作 ---------- */
+  T.setTime = (day, min) => {
+    const max = T.S.onboarded ? T.course().total + 3 : 0;
+    T.S.day = Math.max(0, Math.min(max, day));
+    T.S.min = min;
+    T.checkTriggers();
+    T.render();
+  };
+
+  /* ---------- ジャーニーの5段階へジャンプ ---------- */
+  function setupProgram() {
+    const keep = T.S;
+    const course = keep.onboarded ? keep.course : (keep.ob && keep.ob.course) || "standard";
+    const base = keep.logs[0];
+    const s = fresh();
+    s.onboarded = true;
+    s.course = course;
+    s.ob = Object.assign(s.ob, { step: 5, course });
+    if (base) s.logs[0] = base;
+    s.kit = keep.onboarded ? keep.kit || null : keep.ob && keep.ob.meal === "kit" ? { plan: keep.ob.kitPlan || "once", delivery: keep.ob.delivery || 2 } : null;
+    s.ob.meal = s.kit ? "kit" : "recipe";
+    T.S = s;
+    T.S.points = 50;
+    T.S.history = [{ label: "プログラム開始ボーナス", pt: 50, at: "準備1日目" }];
+    T.S.chat = [{ role: "ai", at: "準備1日目 08:00", text: T.name() + "さん、今日からよろしくお願いします。がんばるより「整える」がテーマです。つらいときは、いつでも声をかけてくださいね。" }];
+  }
+  function seedPastPoints(days) {
+    if (days <= 1) return;
+    const pt = (days - 1) * 20;
+    T.S.points += pt;
+    T.S.history.splice(T.S.history.length - 1, 0, { label: "これまでの記録と食事チェック（サンプル）", pt, at: "〜" + T.dayLabel(days - 1) });
+  }
+  T.stageOf = () => {
+    const p = T.phaseOf(T.S.day);
+    if (!T.S.onboarded) return 1;
+    return { before: 1, prep: 2, fast: 3, rec: 4, done: 5 }[p.phase];
+  };
+  T.jump = (n) => {
+    if (n === 1) {
+      T.S = fresh();
+      T.render();
+      return;
+    }
+    setupProgram();
+    const c = T.course();
+    const S = T.S;
+    if (n === 2) {
+      S.day = 3; S.min = 1140; S.screen = "home";
+    } else if (n === 3) {
+      S.booking = { shopId: "terra", day: c.prep + 3, min: 840 };
+      S.shared = true;
+      S.cheers = [{ text: "応援してるよ", at: "実践2日目 12:10" }];
+      S.day = c.prep + 2; S.min = 855; S.screen = "home";
+    } else if (n === 4) {
+      S.booking = { shopId: "terra", day: c.prep + 3, min: 840 };
+      S.review = { level: 5, at: "実践3日目 16:00" };
+      S.flags = { d2: true, remind: true, reviewAsk: true };
+      S.shared = true;
+      S.day = c.total; S.min = 1260; S.screen = "score";
+    } else if (n === 5) {
+      S.booking = { shopId: "terra", day: c.prep + 3, min: 840 };
+      S.review = { level: 5, at: "実践3日目 16:00" };
+      S.flags = { d2: true, remind: true, reviewAsk: true, done: true };
+      S.points += 100;
+      S.history.unshift({ label: "プログラム完走", pt: 100, at: T.dayLabel(c.total) });
+      S.shared = true;
+      S.cheers = [{ text: "おつかれさま！", at: "回復" + c.rec + "日目 21:00" }];
+      S.day = c.total + 1; S.min = 1140; S.screen = "home";
+    }
+    seedPastPoints(S.day);
+    S.support = [0, 0, 40, 120, 220, 260][n];
+    T.checkTriggers();
+    T.render();
+  };
+
+  /* ---------- 描画まわり ---------- */
+  const $ = (sel) => document.querySelector(sel);
+  T.screens = T.screens || {};
+  let lastScreenKey = "";
+
+  T.render = () => {
+    save();
+    renderConsole();
+    renderStatus();
+    const S = T.S;
+    let key, out;
+    if (S.view === "partner") { key = "partner"; out = T.screens.partnerView(); }
+    else if (!S.onboarded) { key = "ob" + S.ob.step; out = T.screens.onboarding(); }
+    else { key = S.screen; out = (T.screens[S.screen] || T.screens.home)(); }
+
+    const app = $("#app");
+    const main = app.querySelector(".app-main");
+    const keepScroll = key === lastScreenKey && main ? main.scrollTop : 0;
+    const tabs = out.tabs === false ? "" : tabbar();
+    app.className = "app" + (S.view === "partner" ? " is-partner" : "");
+    app.innerHTML =
+      '<header class="app-header">' + (out.header || "") + "</header>" +
+      '<div class="app-main" id="appMain">' + out.body + "</div>" +
+      (out.footer || "") + tabs;
+    const m = app.querySelector(".app-main");
+    if (out.scrollBottom) T.scrollChat();
+    else m.scrollTop = keepScroll;
+    if (key !== lastScreenKey && !out.scrollBottom && window.matchMedia("(max-width: 899px)").matches) {
+      const ph = $("#phone");
+      if (ph && ph.getBoundingClientRect().top < 0) ph.scrollIntoView({ block: "start" });
+    }
+    lastScreenKey = key;
+    if (out.after) out.after(app);
+  };
+
+  T.scrollChat = () => {
+    const m = document.getElementById("appMain");
+    if (!m) return;
+    if (window.matchMedia("(max-width: 899px)").matches) window.scrollTo(0, document.documentElement.scrollHeight);
+    else m.scrollTop = m.scrollHeight;
+  };
+
+  function tabbar() {
+    const tabs = [
+      ["home", "ホーム", "M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"],
+      ["meals", "食事", "M6 4v7a3 3 0 0 0 3 3v7M9 4v6M12 4v7a3 3 0 0 1-3 3M17 21V4c-2 1.5-3 4-3 7h3"],
+      ["chat", "AI伴走", "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"],
+      ["care", "ケア", "M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"],
+      ["score", "スコア", "M4 19h16M6 16l4-5 3 3 5-7"],
+    ];
+    const cur = T.S.screen;
+    return '<nav class="tabbar" aria-label="アプリのメニュー">' + tabs.map((t) => {
+      const on = cur === t[0] || (t[0] === "home" && (cur === "share" || cur === "points"));
+      const dot = t[0] === "chat" && T.S.banners.some((b) => b.go === "chat") ? '<span class="dot"></span>' : "";
+      return '<button class="tab' + (on ? " on" : "") + '" data-act="go" data-arg="' + t[0] + '"' + (on ? ' aria-current="page"' : "") + ">" +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + t[2] + '"/></svg><span>' + t[1] + "</span>" + dot + "</button>";
+    }).join("") + "</nav>";
+  }
+
+  function renderStatus() {
+    const el = $("#statusbar");
+    if (!el) return;
+    el.innerHTML = '<span class="sb-time">' + T.fmtMin(T.S.min) + '</span><span class="sb-day">' + T.esc(T.S.onboarded ? T.dayLabel(T.S.day) : "開始前") + "</span>";
+  }
+
+  function renderConsole() {
+    const S = T.S;
+    const stage = T.stageOf();
+    const stages = [
+      ["認知・導入", "罪悪感を払拭し、ゴールを設定する"],
+      ["準備期", "10秒記録と家族ごはんの取り分け"],
+      ["実践期（山場）", "2日目14:15、AIの共感からエステへ"],
+      ["回復・完了", "整いスコアのV字と完走レポート"],
+      ["完了後", "夫の応援とポイントで継続へ"],
+    ];
+    const c = T.course();
+    const maxDay = S.onboarded ? c.total + 3 : 0;
+    $("#console").innerHTML =
+      '<div class="con-block"><p class="con-eyebrow">MVPデモ</p><h1 class="con-title">「整える」伴走プログラム</h1>' +
+      '<p class="con-lead">' + T.esc(T.USER.fullName) + "さん（" + T.USER.age + "歳・共働き・子1人／架空）の" + T.esc(c.length) + "を、段階を選んで体験できます。</p></div>" +
+      '<div class="con-block"><h2 class="con-h">カスタマージャーニー</h2><ol class="stages">' +
+      stages.map((s, i) => '<li><button class="stage' + (stage === i + 1 ? " on" : "") + '" data-act="jump" data-arg="' + (i + 1) + '"><span class="stage-n">' + (i + 1) + '</span><span class="stage-t"><b>' + s[0] + "</b><small>" + s[1] + "</small></span></button></li>").join("") +
+      "</ol></div>" +
+      '<div class="con-block"><h2 class="con-h">デモ時刻</h2><p class="con-now">' + T.esc(S.onboarded ? T.dayLabel(S.day) : "開始前") + ' <span class="num">' + T.fmtMin(S.min) + "</span></p>" +
+      '<div class="con-row"><button class="btn-sm" data-act="day" data-arg="-1"' + (S.day <= 0 ? " disabled" : "") + '>前日</button>' +
+      '<span class="con-daycount num">' + S.day + " / " + c.total + '日</span><button class="btn-sm" data-act="day" data-arg="1"' + (S.day >= maxDay ? " disabled" : "") + ">翌日</button></div>" +
+      '<div class="chips">' + T.TIME_PRESETS.map((t) => '<button class="chip' + (S.min === t.min ? " on" : "") + '" data-act="time" data-arg="' + t.min + '">' + t.label + "</button>").join("") + "</div>" +
+      (S.onboarded ? "" : '<p class="con-fine">プログラム開始後に日付を動かせます。</p>') + "</div>" +
+      '<div class="con-block"><h2 class="con-h">表示する画面</h2><div class="seg" role="group" aria-label="表示する画面">' +
+      '<button class="' + (S.view === "user" ? "on" : "") + '" data-act="view" data-arg="user">美咲さん</button>' +
+      '<button class="' + (S.view === "partner" ? "on" : "") + '" data-act="view" data-arg="partner">夫（パートナー）</button></div></div>' +
+      '<div class="con-block"><h2 class="con-h">AIの応答</h2><p class="con-fine">このファイル版は、決めたセリフで応答します。インターネットやAIの契約がなくても動きます。</p></div>' +
+      '<div class="con-block con-reset">' +
+      (S.resetArmed
+        ? '<p class="con-fine">記録・予約・ポイントをすべて消して最初に戻します。</p><div class="con-row"><button class="btn-sm danger" data-act="reset" data-arg="do">リセットする</button><button class="btn-sm" data-act="reset" data-arg="cancel">やめる</button></div>'
+        : '<button class="btn-sm" data-act="reset" data-arg="arm">最初からやり直す</button>') +
+      '<p class="con-fine">表示されるデータはすべて架空です。操作した内容はこのブラウザにだけ保存されます。</p></div>';
+  }
+
+  function aiStatusText() {
+    if (T.S.aiMode === "script") return "決めたセリフで応答します。毎回同じデモを再現できます。";
+    if (T.aiStatus === "ready") return "Claudeが応答します。開いた人のClaude利用枠を使い、初回は許可の確認が出ます。強い体調不良の訴えには、常に決めたセリフで中止と受診を案内します。";
+    if (T.aiStatus === "off") return "この画面ではAIを使えないため、決めたセリフで応答します。";
+    return "AIに接続できるか確認しています。";
+  }
+
+  /* ---------- トースト・プッシュ通知・シート ---------- */
+  let toastTimer, pushTimer;
+  T.toast = (text) => {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  };
+  T.push = (text) => {
+    const el = $("#push");
+    if (!el) return;
+    el.innerHTML = '<span class="push-app">整える</span><span class="push-text"></span>';
+    el.querySelector(".push-text").textContent = text;
+    el.hidden = false;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { el.hidden = true; }, 3800);
+  };
+  T.openSheet = (html, after) => {
+    const root = $("#sheet");
+    root.innerHTML = '<div class="sheet-backdrop" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true">' + html + "</div>";
+    root.hidden = false;
+    if (after) after(root);
+  };
+  T.closeSheet = () => { const r = $("#sheet"); r.hidden = true; r.innerHTML = ""; };
+
+  /* ---------- 共通アクション ---------- */
+  T.actions = {
+    go(arg) {
+      T.S.view = "user";
+      T.S.screen = arg;
+      T.S.banners = T.S.banners.filter((b) => b.go !== arg);
+      T.render();
+    },
+    banner(arg) {
+      const b = T.S.banners.find((x) => x.id === arg);
+      T.S.banners = T.S.banners.filter((x) => x.id !== arg);
+      if (b) T.S.screen = b.go;
+      T.render();
+    },
+    jump(arg) { T.closeSheet(); T.jump(Number(arg)); },
+    day(arg) { if (T.S.onboarded) T.setTime(T.S.day + Number(arg), T.S.min); },
+    time(arg) { T.setTime(T.S.day, Number(arg)); },
+    view(arg) { T.closeSheet(); T.S.view = arg; T.render(); },
+    aiMode(arg) { T.S.aiMode = arg; T.render(); },
+    reset(arg) {
+      if (arg === "arm") T.S.resetArmed = true;
+      else if (arg === "cancel") T.S.resetArmed = false;
+      else { T.closeSheet(); T.S = fresh(); }
+      T.render();
+    },
+    closeSheet() { T.closeSheet(); },
+  };
+
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act]");
+    if (!el || el.disabled) return;
+    const fn = T.actions[el.dataset.act];
+    if (fn) { e.preventDefault(); fn(el.dataset.arg, el); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") T.closeSheet(); });
+})();
+
+</script>
+<script>
+/* screens.js */
+/* 「整える」MVPデモ: オンボーディング・ホーム・10秒記録 */
+(function () {
+  const e = T.esc;
+
+  /* ---------- 共通パーツ ---------- */
+  T.face = (lv, size) => {
+    const s = size || 30;
+    const c = (lv - 3) * 2.4;
+    return '<svg class="face lv' + lv + '" viewBox="0 0 32 32" width="' + s + '" height="' + s + '" aria-hidden="true">' +
+      '<circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<circle cx="11.5" cy="13" r="1.7" fill="currentColor"/><circle cx="20.5" cy="13" r="1.7" fill="currentColor"/>' +
+      '<path d="M10.5 ' + (20.5 - c / 2) + " Q16 " + (20.5 + c) + " 21.5 " + (20.5 - c / 2) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  };
+  T.hd = (title, eyebrow, opts) => {
+    const o = opts || {};
+    const back = o.back ? '<button class="hd-back" data-act="go" data-arg="' + o.back + '" aria-label="戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : "";
+    const pt = o.noPoints ? "" : '<button class="pt-chip" data-act="go" data-arg="points"><span class="num">' + T.S.points.toLocaleString() + "</span>pt</button>";
+    return '<div class="hd">' + back + '<div class="hd-text">' + (eyebrow ? '<p class="hd-eyebrow">' + e(eyebrow) + "</p>" : "") +
+      '<h1 class="hd-title">' + e(title) + "</h1></div>" + pt + "</div>";
+  };
+  T.stampGrid = (draft, ctx, auto) => T.LOG_ITEMS.map((it) => {
+    const cur = draft[it.key];
+    return '<div class="stamp-row"><div class="stamp-label"><b>' + it.label + "</b>" +
+      (auto && auto[it.key] ? '<span class="tag">ヘルスケアから自動入力</span>' : "") +
+      '<span class="stamp-val">' + (cur ? e(it.levels[cur - 1]) : "") + "</span></div>" +
+      '<div class="stamps" role="radiogroup" aria-label="' + it.label + '">' +
+      [1, 2, 3, 4, 5].map((lv) => '<button class="stamp' + (cur === lv ? " on" : "") + '" role="radio" aria-checked="' + (cur === lv) + '" aria-label="' + e(it.levels[lv - 1]) + '" data-act="stamp" data-arg="' + ctx + ":" + it.key + ":" + lv + '">' + T.face(lv) + "</button>").join("") +
+      "</div></div>";
+  }).join("");
+  const filled = (d) => T.LOG_ITEMS.every((it) => d[it.key]);
+
+  /* ---------- オンボーディング（認知・導入） ---------- */
+  T.screens.onboarding = () => {
+    const ob = T.S.ob;
+    const steps = 5;
+    const dots = '<div class="ob-dots" aria-label="ステップ ' + (ob.step + 1) + " / " + steps + '">' +
+      Array.from({ length: steps }, (_, i) => '<span class="' + (i <= ob.step ? "on" : "") + '"></span>').join("") + "</div>";
+    let body = "";
+    let cta = "";
+    if (ob.step === 0) {
+      body =
+        '<div class="ob-hero"><p class="ob-kicker">「整える」伴走プログラム</p><h2 class="ob-title">がんばる毎日を、<br>整える数週間に。</h2>' +
+        '<p class="ob-lead">減量のための断食ではありません。食事を休めて、心と体を「整える」ためのプログラムです。</p></div>' +
+        '<ol class="ob-phases"><li><b>準備期</b><span>食事を少しずつ軽く。家族ごはんから取り分けるだけ</span></li>' +
+        '<li class="mid"><b>実践期（3日間）</b><span>スムージーやスープの非固形食（レシピ付き）。山場の日にはエステや整体のご褒美</span></li>' +
+        '<li><b>回復期</b><span>ゆっくり食事を戻して、すっきりした朝を習慣に</span></li></ol>' +
+        '<div class="ob-note"><b>自分のための時間に、遠慮はいりません。</b>あなたに余裕が戻ると、家族の空気もやわらぎます。ひとりで我慢しないよう、AIとプロのケアが毎日そばにいます。</div>';
+      cta = '<button class="btn" data-act="ob" data-arg="next">はじめる</button>';
+    } else if (ob.step === 1) {
+      const sc = filled(ob.baseline) ? T.scoreOf(ob.baseline) : null;
+      body = '<h2 class="ob-h">いまの体調を10秒でチェック</h2><p class="ob-sub">タップするだけ。これが開始時の「整いスコア」になります。</p>' +
+        '<div class="card">' + T.stampGrid(ob.baseline, "ob") + "</div>" +
+        (sc != null ? '<p class="ob-score">開始時の整いスコア <b class="num">' + sc + "</b><span>/100</span></p>" : "");
+      cta = '<button class="btn" data-act="ob" data-arg="next"' + (sc == null ? " disabled" : "") + ">次へ</button>";
+    } else if (ob.step === 2) {
+      body = '<h2 class="ob-h">ゴールを設定する</h2><p class="ob-sub">目指したい状態を選んでください。ゴールに合わせた期間でプランを組みます（実践期はどれも3日間）。</p><div class="course-list">' +
+        Object.values(T.COURSES).map((c) => '<button class="course' + (ob.course === c.id ? " on" : "") + '" data-act="obCourse" data-arg="' + c.id + '" aria-pressed="' + (ob.course === c.id) + '">' +
+          '<span class="course-top"><b>' + c.goal + '</b><span class="course-len">' + c.length + "</span></span>" +
+          '<span class="course-note">' + c.note + "</span>" +
+          '<span class="course-split"><i style="flex:' + c.prep + '"></i><i class="mid" style="flex:' + c.fast + '"></i><i style="flex:' + c.rec + '"></i></span>' +
+          '<span class="course-meta">準備' + c.prep + "日・実践" + c.fast + "日・回復" + c.rec + "日</span>" +
+          "</button>").join("") + "</div>";
+      cta = '<button class="btn" data-act="ob" data-arg="next">このゴールにする</button>';
+    } else if (ob.step === 3) {
+      const c = T.COURSES[ob.course];
+      const meal = ob.meal || "recipe", plan = ob.kitPlan || "once";
+      const opts = [];
+      for (let d = 1; d <= Math.min(c.prep - 1, 5); d++) opts.push(d);
+      body = '<h2 class="ob-h">食事の用意のしかた</h2><p class="ob-sub">どちらも同じメニューです。あとから食事の画面で変更できます。</p><div class="course-list">' +
+        [["recipe", "レシピで手作りする", "すべての食事にレシピ付き。キットを買わずに始められます"], ["kit", "食事キットを契約する", "実践期と回復期はじめの食事が届きます。温めるだけ"]].map((o) =>
+          '<button class="course' + (meal === o[0] ? " on" : "") + '" data-act="obMeal" data-arg="' + o[0] + '" aria-pressed="' + (meal === o[0]) + '"><span class="course-top"><b>' + o[1] + '</b></span><span class="course-note">' + o[2] + "</span></button>").join("") + "</div>" +
+        (meal === "kit" ? '<div class="card ob-kit"><p class="field-label">プラン</p><div class="chips">' +
+          Object.keys(T.KIT_PLANS).map((k) => '<button class="chip' + (plan === k ? " on" : "") + '" aria-pressed="' + (plan === k) + '" data-act="obKitPlan" data-arg="' + k + '">' + T.KIT_PLANS[k].label + "</button>").join("") + "</div>" +
+          '<p class="fine">' + T.KIT_PLANS[plan].desc + "</p>" +
+          '<label class="field-label" for="obDelivery">お届け日（実践期の前日までに）</label><select id="obDelivery" class="select" data-change="obDelivery">' +
+          opts.map((d) => '<option value="' + d + '"' + (ob.delivery === d ? " selected" : "") + ">準備" + d + "日目</option>").join("") + "</select>" +
+          '<p class="fine">お届け内容：' + c.kit + "</p></div>" : "") +
+        '<h2 class="ob-h sm">スマホのヘルスケアと連携</h2><div class="card toggle-card"><div><b>睡眠時間と歩数を自動で記録</b><p class="fine">10秒記録の「眠り」を自動で入力します（連携はイメージです）。</p></div>' +
+        '<button class="switch' + (ob.health ? " on" : "") + '" role="switch" aria-checked="' + ob.health + '" aria-label="ヘルスケアと連携" data-act="obToggle" data-arg="health"><span></span></button></div>';
+      cta = '<button class="btn" data-act="ob" data-arg="next">次へ</button>';
+    } else {
+      body = '<h2 class="ob-h">パートナーにも応援してもらう</h2><p class="ob-sub">夫に共有すると、あなたが選んだ内容だけが届きます。体重や細かい体調は共有されません。</p>' +
+        '<div class="card toggle-card"><div><b>' + T.USER.partner + "さんを招待する</b><p class=\"fine\">招待はあとからでもできます。</p></div>" +
+        '<button class="switch' + (ob.partner ? " on" : "") + '" role="switch" aria-checked="' + ob.partner + '" aria-label="パートナーを招待" data-act="obToggle" data-arg="partner"><span></span></button></div>' +
+        '<div class="card share-preview"><p class="fine">夫に届くメッセージの例</p><p>「' + e(T.SHARE_MESSAGES.before) + "」</p></div>";
+      cta = '<button class="btn" data-act="ob" data-arg="start">プログラムを始める</button>';
+    }
+    const back = ob.step > 0 ? '<button class="btn ghost" data-act="ob" data-arg="back">戻る</button>' : "";
+    return {
+      tabs: false,
+      header: '<div class="hd ob-hd">' + dots + "</div>",
+      body: '<div class="pad">' + body + "</div>",
+      footer: '<div class="ob-foot">' + back + cta + "</div>",
+      after(root) {
+        const sel = root.querySelector("#obDelivery");
+        if (sel) sel.addEventListener("change", () => { T.S.ob.delivery = Number(sel.value); });
+      },
+    };
+  };
+
+  Object.assign(T.actions, {
+    ob(arg) {
+      const ob = T.S.ob;
+      if (arg === "back") ob.step = Math.max(0, ob.step - 1);
+      else if (arg === "next") ob.step = Math.min(4, ob.step + 1);
+      else if (arg === "start") {
+        const S = T.S;
+        S.onboarded = true;
+        S.course = ob.course;
+        S.logs[0] = Object.assign({}, ob.baseline);
+        S.day = 1; S.min = 480; S.screen = "home";
+        S.shared = !!ob.partner;
+        S.kit = ob.meal === "kit" ? { plan: ob.kitPlan || "once", delivery: ob.delivery || 2 } : null;
+        S.chat = [];
+        T.aiSay(T.name() + "さん、今日からよろしくお願いします。がんばるより「整える」がテーマです。つらいときは、いつでも声をかけてくださいね。");
+        T.addPoints(50, "プログラム開始ボーナス");
+        T.checkTriggers();
+      }
+      T.render();
+    },
+    obCourse(arg) { T.S.ob.course = arg; T.render(); },
+    obToggle(arg) { T.S.ob[arg] = !T.S.ob[arg]; T.render(); },
+    stamp(arg) {
+      const [ctx, key, lv] = arg.split(":");
+      if (ctx === "ob") { T.S.ob.baseline[key] = Number(lv); T.render(); return; }
+      recDraft[key] = Number(lv);
+      openRecord();
+    },
+  });
+
+  /* ---------- 10秒体調記録（ボトムシート） ---------- */
+  let recDraft = {};
+  let recAuto = {};
+  let recDone = false;
+  T.actions.record = () => {
+    recDraft = Object.assign({}, T.S.logs[T.S.day] || {});
+    recAuto = {};
+    recDone = false;
+    if (T.S.ob.health && !recDraft.sleep) { recDraft.sleep = 3; recAuto.sleep = true; }
+    openRecord();
+  };
+  function openRecord() {
+    const ok = filled(recDraft);
+    if (recDone) {
+      const sc = T.scoreOf(T.S.logs[T.S.day]);
+      const base = T.baseScore();
+      const diff = sc - base;
+      T.openSheet(
+        '<div class="sheet-hd"><h2>記録しました</h2><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="rec-result"><p class="fine">今日の整いスコア</p><p class="big num">' + sc + '<span>/100</span></p><p class="delta ' + (diff >= 0 ? "up" : "down") + '">開始時から ' + (diff >= 0 ? "+" : "") + diff + "</p></div>" +
+        '<div class="ai-mini"><span class="ai-badge">AI</span><p>' + e(recComment(sc)) + "</p></div>" + T.patternResult(T.S.day) +
+        '<div class="sheet-foot"><button class="btn" data-act="closeSheet">閉じる</button></div>'
+      );
+      return;
+    }
+    T.openSheet(
+      '<div class="sheet-hd"><div><h2>10秒体調記録</h2><p class="fine">' + e(T.dayLabel(T.S.day)) + "　タップするだけで終わります</p></div>" +
+      '<button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+      (T.S.ob.health ? '<div class="health-row"><span>ヘルスケア連携（イメージ）</span><b class="num">睡眠 6時間12分・歩数 4,320歩</b></div>' : "") +
+      '<div class="sheet-body">' + T.stampGrid(recDraft, "rec", recAuto) + "</div>" +
+      '<div class="sheet-foot"><button class="btn" data-act="saveRecord"' + (ok ? "" : " disabled") + ">記録する（+10pt）</button></div>"
+    );
+  }
+  function recComment(sc) {
+    const p = T.phaseOf(T.S.day).phase;
+    if (p === "fast" && sc < 50) return "つらい中で記録してくれてありがとうございます。体が切り替わっているサインです。白湯を1杯どうぞ。";
+    if (p === "fast") return "実践中なのに安定していますね。温かいものをゆっくり飲んで、早めに休みましょう。";
+    if (p === "prep") return "記録できた日は、それだけで整う一歩です。今夜は家族ごはんから取り分けてみましょう。";
+    if (p === "rec") return "体が軽くなってきていますね。よく噛んで、ゆっくり食事を戻していきましょう。";
+    return "記録ありがとうございます。この感覚を、月1回の「整える日」で保っていきましょう。";
+  }
+  T.actions.saveRecord = () => {
+    const S = T.S;
+    const first = !S.logs[S.day];
+    S.logs[S.day] = Object.assign({}, recDraft);
+    if (S.menuPick) delete S.menuPick[S.day];
+    const pk = T.patternFor(S.day);
+    if (pk !== "standard" && T.MEALS[T.phaseOf(S.day).phase]) T.note("記録した体調に合わせて、今日のメニューを「" + T.MENU_PATTERNS[pk].label + "」に切り替え");
+    if (first) T.addPoints(10, "体調を記録");
+    const p = T.phaseOf(S.day);
+    const d = recDraft;
+    if (p.phase === "fast" && (d.hunger <= 2 || d.body <= 2 || d.mood <= 2) && !S.flags["recDetect" + S.day]) {
+      S.flags["recDetect" + S.day] = true;
+      T.note("自動検知：記録に空腹・だるさのサイン（好転反応の可能性）→ 共感＋具体的ケアで声かけ");
+      T.aiSay("記録を見ました。" + (d.hunger <= 2 ? "空腹がつらい" : "体が重い") + "ですよね、本当によくがんばっています。いま温かい白湯を1杯飲んで、5分だけ目を閉じてみませんか？" +
+        (S.booking ? "ケアの予約もちゃんと控えていますよ。" : ""));
+      T.banner("recDetect" + S.day, "伴走AI：記録を見ました。ひと息つきませんか？", "chat");
+    }
+    recDone = true;
+    T.render();
+    openRecord();
+  };
+
+  /* ---------- ホーム ---------- */
+  T.screens.home = () => {
+    const S = T.S;
+    const c = T.course();
+    const p = T.phaseOf(S.day);
+    const sc = T.todayScore();
+    const base = T.baseScore();
+    const parts = [];
+
+    if (S.banners.length) {
+      parts.push('<div class="banners">' + S.banners.map((b) => '<button class="banner" data-act="banner" data-arg="' + e(b.id) + '"><span class="banner-dot"></span><span>' + e(b.text) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>').join("") + "</div>");
+    }
+
+    const pos = Math.min(100, Math.max(0, ((Math.min(S.day, c.total) - 0.5) / c.total) * 100));
+    parts.push('<section class="card progress"><div class="progress-top"><span class="phase-pill ' + p.phase + '">' + e(T.dayLabel(S.day)) + '</span><span class="fine num">' + Math.min(S.day, c.total) + " / " + c.total + "日（" + e(c.name) + "）</span></div>" +
+      '<div class="pbar"><i class="prep" style="flex:' + c.prep + '"></i><i class="fast" style="flex:' + c.fast + '"></i><i class="rec" style="flex:' + c.rec + '"></i><span class="pmark" style="left:' + pos + '%"></span></div>' +
+      '<div class="plabels"><span style="flex:' + c.prep + '">準備</span><span style="flex:' + c.fast + '">実践</span><span style="flex:' + c.rec + '">回復</span></div></section>');
+
+    if (p.phase === "done") {
+      parts.push('<section class="card done-card"><p class="eyebrow">完走おめでとうございます</p><h2>月1回の「整える日」で続けませんか</h2>' +
+        '<p class="fine">非固形食1日分＋10秒記録で、1日だけリセット。ためたポイントは' + e(T.USER.partner) + 'さんがご褒美に交換できます。</p>' +
+        '<div class="row-btns"><button class="btn sm" data-act="go" data-arg="points">ポイントを見る</button><button class="btn sm ghost" data-act="go" data-arg="score">振り返りレポート</button></div></section>');
+    }
+
+    parts.push('<section class="card score-card"><div class="score-main"><p class="fine">今日の整いスコア</p>' +
+      (sc != null
+        ? '<p class="big num">' + sc + '<span>/100</span></p><p class="delta ' + (sc - base >= 0 ? "up" : "down") + '">開始時から ' + (sc - base >= 0 ? "+" : "") + (sc - base) + "</p>"
+        : '<p class="big muted">未記録</p><p class="fine">記録するとスコアが出ます</p>') + "</div>" +
+      '<button class="btn' + (sc != null ? " ghost" : "") + ' sm" data-act="record">' + (sc != null ? "記録を直す" : "10秒で記録") + "</button></section>");
+
+    const meals = T.mealsFor(p.phase, S.day);
+    if (meals) {
+      const done = S.meals[S.day] || {};
+      const next = meals.find((m) => !done[m.slot] && toMin(m.time) + 90 >= S.min);
+      parts.push('<section class="card"><div class="card-hd"><h2>今日の食事</h2>' + T.patternPill(S.day) + '<button class="link" data-act="go" data-arg="meals">くわしく</button></div><ul class="meal-mini">' +
+        meals.map((m) => '<li class="' + (done[m.slot] ? "is-done" : "") + '"><span class="num t">' + m.time + '</span><span class="n">' + e(m.name) + "</span>" +
+          (done[m.slot] ? '<span class="ok">済</span>' : next === m ? '<span class="next">次</span>' : "") + "</li>").join("") + "</ul></section>");
+    }
+
+    if (p.phase !== "done") {
+      if (S.booking) {
+        const shop = T.shop(S.booking.shopId);
+        const st = S.review ? "振り返り済み" : T.isPast(S.booking.day, S.booking.min) ? "施術済み" : S.day === S.booking.day ? "今日" : "予約済み";
+        parts.push('<section class="card care-mini"><div class="card-hd"><h2>ご褒美ケア</h2><span class="pill">' + st + "</span></div>" +
+          '<p><b>' + e(shop.name) + '</b></p><p class="fine">' + e(T.dayLabel(S.booking.day)) + " " + T.fmtMin(S.booking.min) + "　" + e(shop.menu) + "</p></section>");
+      } else {
+        parts.push('<section class="card care-mini cta"><div class="card-hd"><h2>ご褒美ケア</h2></div><p class="fine">いちばんつらい実践2〜3日目に、エステや整体を入れておくのがおすすめです。</p>' +
+          '<button class="btn sm" data-act="go" data-arg="care">提携店を見る</button></section>');
+      }
+    }
+
+    const cheers = S.cheers.slice(-2).reverse();
+    parts.push('<section class="card partner-mini"><div class="card-hd"><h2>' + e(T.USER.partner) + "さんから</h2></div>" +
+      (cheers.length ? '<ul class="cheers">' + cheers.map((ch) => '<li><span class="cheer-bubble">' + e(ch.text) + '</span><span class="fine">' + e(ch.at) + "</span></li>").join("") + "</ul>"
+        : '<p class="fine">まだ応援は届いていません。今日のようすを送ってみましょう。</p>') +
+      T.homeDateNote() +
+      '<button class="btn sm ghost" data-act="go" data-arg="share">夫に今日のようすを送る</button></section>');
+
+    return {
+      header: T.hd(T.name() + "さん、" + greet(S.min), "今日"),
+      body: '<div class="pad stack">' + parts.join("") + "</div>",
+    };
+  };
+  function greet(min) { return min < 600 ? "おはようございます" : min < 1080 ? "こんにちは" : "こんばんは"; }
+  function toMin(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+  T.toMin = toMin;
+})();
+
+</script>
+<script>
+/* screens2.js */
+/* 「整える」MVPデモ: 食事・ケア・スコア・共有・ポイント・夫の画面 */
+(function () {
+  const e = T.esc;
+
+  /* ---------- 食事 ---------- */
+  T.screens.meals = () => {
+    const S = T.S;
+    const p = T.phaseOf(S.day);
+    const c = T.course();
+    const meals = T.mealsFor(p.phase, S.day);
+    const parts = [T.kitCard()];
+    if (!meals) {
+      parts.push('<section class="card"><p class="fine">' + (p.phase === "done" ? "プログラムは完走しました。月1回の「整える日」は、実践期のレシピで1日分を作れます。非固形食1日分を" + e(T.USER.partner) + "さんがポイントで交換して届けることもできます。" : "プログラム開始後に、その日の食事が表示されます。") + "</p>" +
+        (p.phase === "done" ? '<button class="btn sm ghost" data-act="recipeSet" data-arg="done">整える日のレシピを見る</button>' : "") + "</section>");
+    } else {
+      parts.push(T.patternCard(S.day));
+      const done = S.meals[S.day] || {};
+      const title = p.phase === "fast" ? "1日の「ご褒美」非固形食" : p.phase === "prep" ? "準備期の食事" : "回復期の食事";
+      parts.push('<section class="card"><div class="card-hd"><h2>' + title + '</h2><span class="fine">' + e(T.dayLabel(S.day)) + "</span></div><ol class=\"timeline\">" +
+        meals.map((m) => {
+          const kit = T.kitOn(S.day, m), r = T.recipeOf(m.name);
+          return '<li class="' + (done[m.slot] ? "is-done" : "") + '"><span class="tl-time num">' + m.time + "</span>" +
+            '<div class="tl-body"><b>' + e(m.name) + "</b>" + (kit ? '<span class="tag">キット</span>' : "") + '<p class="fine">' + e(m.note) + '</p><p class="how">' + e(kit || !r ? m.how : "手作り・約" + r.min + "分") + "</p>" +
+            (r ? '<button class="link recipe-link" data-act="recipe" data-arg="' + m.slot + '">' + (kit ? "手作りするときのレシピ" : "レシピを見る") + "</button>" : "") + "</div>" +
+            '<button class="check' + (done[m.slot] ? " on" : "") + '" aria-pressed="' + !!done[m.slot] + '" data-act="meal" data-arg="' + m.slot + '">' + (done[m.slot] ? "済" : p.phase === "fast" ? "飲んだ" : "食べた") + "</button></li>";
+        }).join("") + "</ol></section>");
+      if (p.phase === "prep" && S.day >= c.prep - 1 && !T.kitOn(c.prep + 1, T.MEALS.fast[0])) {
+        parts.push('<section class="card ahead"><div class="card-hd"><h2>実践期の作り置き</h2><span class="fine">' + (S.day === c.prep ? "明日から" : "あさってから") + "</span></div>" +
+          '<p class="fine">ポタージュとブロスは、前日にまとめて作っておくと山場の日がぐっと楽です。冷蔵で2日が目安、3日目の分は冷凍しておくと安心です。</p>' +
+          '<button class="btn sm ghost" data-act="recipeSet" data-arg="next">実践期のレシピをまとめて見る</button></section>');
+      }
+      if (p.phase !== "fast") {
+        const f = T.FAMILY[S.day % T.FAMILY.length];
+        parts.push('<section class="card family"><div class="card-hd"><h2>家族ごはんから取り分け</h2><span class="fine num">調理 ' + f.min + "分</span></div>" +
+          '<p class="family-dish">今夜の家族の献立：<b>' + e(f.family) + "</b></p>" +
+          '<p class="family-mine"><span class="ai-badge">AI</span>' + e(f.mine) + "</p>" + (T.patternTip(S.day) ? '<p class="fine pat-tip">今日の体調に合わせて：' + e(T.patternTip(S.day)) + "</p>" : "") + "</section>");
+      } else {
+        parts.push('<section class="card"><p class="fine">家族の夕食は作り置きか、' + e(T.USER.partner) + "さんにお願いする日にしてもOK。味見はしなくて大丈夫です。</p></section>");
+      }
+    }
+    return { header: T.hd("食事", T.dayLabel(S.day)), body: '<div class="pad stack">' + parts.join("") + "</div>" };
+  };
+  T.actions.meal = (slot) => {
+    const S = T.S;
+    S.meals[S.day] = S.meals[S.day] || {};
+    const was = S.meals[S.day][slot];
+    S.meals[S.day][slot] = !was;
+    const key = "meal" + S.day + slot;
+    if (!was && !S.flags[key]) { S.flags[key] = true; T.addPoints(5, "食事をチェック"); }
+    T.render();
+  };
+
+  /* ---------- ケア（エステ・整体） ---------- */
+  T.screens.care = () => {
+    const S = T.S;
+    const c = T.course();
+    const b = S.booking;
+    const parts = [];
+    parts.push('<section class="card"><h2 class="card-title">山場の日に、プロのご褒美ケア</h2>' +
+      '<p class="fine">老廃物が動き出す実践2〜3日目に、エステや整体を入れておくのがおすすめです。予約するとAIが前日と当日にお知らせします。</p>' +
+      '<div class="rec-days">' + [1, 2, 3].map((i) => '<span class="' + (i >= 2 ? "on" : "") + '">実践' + i + "日目" + (i >= 2 ? "<small>おすすめ</small>" : "") + "</span>").join("") + "</div></section>");
+
+    const gift = (S.redeemed || []).find((x) => x.name.indexOf("提携店") === 0);
+    if (gift) parts.push('<section class="card gift-note"><p class="fine">' + e(T.USER.partner) + "さんから</p><p><b>" + e(gift.name) + '</b></p><p class="fine">ポイントで交換してくれました。下の提携店の予約で使えます。</p></section>');
+
+    if (b) {
+      const shop = T.shop(b.shopId);
+      const past = T.isPast(b.day, b.min);
+      let review = "";
+      if (S.review) {
+        review = '<div class="review-done">' + T.face(S.review.level, 26) + "<span>施術後の体：<b>" + e(["重い", "やや重い", "ふつう", "軽い", "すっきり"][S.review.level - 1]) + "</b>（振り返り済み）</span></div>";
+      } else if (past) {
+        review = '<div class="review"><p><b>施術後の体の軽さは？</b>（10秒の振り返り +30pt）</p><div class="stamps">' +
+          [1, 2, 3, 4, 5].map((lv) => '<button class="stamp" data-act="review" data-arg="' + lv + '" aria-label="' + ["重い", "やや重い", "ふつう", "軽い", "すっきり"][lv - 1] + '">' + T.face(lv) + "</button>").join("") + "</div></div>";
+      }
+      parts.push('<section class="card booking"><div class="card-hd"><h2>予約中のケア</h2><span class="pill">' + (past ? "施術済み" : "予約済み") + "</span></div>" +
+        '<p class="booking-shop"><b>' + e(shop.name) + '</b><span class="fine">' + e(shop.kind) + "・" + e(shop.area) + "</span></p>" +
+        '<p class="booking-when num">' + e(T.dayLabel(b.day)) + " " + T.fmtMin(b.min) + "</p><p class=\"fine\">" + e(shop.menu) + "</p>" + review +
+        (past ? "" : '<button class="btn sm ghost" data-act="bookForm" data-arg="' + shop.id + '">日時を変更</button>') + "</section>");
+    }
+
+    parts.push('<h2 class="sec-h">提携店<span class="fine">（架空の店舗です）</span></h2>');
+    T.SHOPS.forEach((s) => {
+      parts.push('<section class="card shop"><div class="card-hd"><b>' + e(s.name) + '</b><span class="pill ' + (s.kind === "エステ" ? "terra" : "") + '">' + s.kind + "</span></div>" +
+        '<p class="fine">' + e(s.area) + "</p><p>" + e(s.menu) + '</p><p class="price num">提携価格 ' + e(s.price) + "</p>" +
+        '<div class="coupon"><span class="fine">クーポンコード</span><code>' + e(s.coupon) + '</code><button class="btn xs ghost" data-act="copy" data-arg="' + e(s.coupon) + '">コピー</button></div>' +
+        '<div class="row-btns"><button class="btn sm" data-act="extSite" data-arg="' + s.id + '">予約サイトへ</button>' +
+        '<button class="btn sm ghost" data-act="bookForm" data-arg="' + s.id + '">予約日時を登録</button></div></section>');
+    });
+    return { header: T.hd("ケア", "エステ・整体"), body: '<div class="pad stack">' + parts.join("") + "</div>" };
+  };
+
+  Object.assign(T.actions, {
+    copy(code) {
+      const done = () => T.toast("コピーしました：" + code);
+      try {
+        navigator.clipboard.writeText(code).then(done, () => T.toast("コピーできませんでした。コードを長押しして選択してください"));
+      } catch (err) { T.toast("コピーできませんでした。コードを長押しして選択してください"); }
+    },
+    extSite(id) {
+      const s = T.shop(id);
+      T.openSheet('<div class="sheet-hd"><h2>予約サイトへ移動</h2><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body"><p>本番では、ここで<b>' + e(s.name) + "</b>の予約ページ（外部サイト）を開きます。MVPでは予約システムとはつながず、クーポンとURLで送り出す方式です。</p>" +
+        '<div class="coupon"><span class="fine">予約時に伝えるコード</span><code>' + e(s.coupon) + "</code></div>" +
+        '<p class="fine">予約できたら、日時をアプリに登録するとAIがリマインドします。</p></div>' +
+        '<div class="sheet-foot"><button class="btn" data-act="bookForm" data-arg="' + s.id + '">予約日時を登録する</button></div>');
+    },
+    bookForm(id) {
+      const s = T.shop(id);
+      const c = T.course();
+      const cur = T.S.booking && T.S.booking.shopId === id ? T.S.booking : { day: c.prep + 3, min: 840 };
+      const days = [];
+      for (let i = 1; i <= c.fast; i++) days.push(c.prep + i);
+      days.push(c.prep + c.fast + 1, c.prep + c.fast + 2);
+      const mins = [600, 660, 780, 840, 900, 960, 1080];
+      T.openSheet('<div class="sheet-hd"><h2>予約日時を登録</h2><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body"><p><b>' + e(s.name) + '</b></p><p class="fine">' + e(s.menu) + "</p>" +
+        '<label class="field-label" for="bkDay">日にち</label><select id="bkDay" class="select">' +
+        days.map((d) => '<option value="' + d + '"' + (cur.day === d ? " selected" : "") + ">" + e(T.dayLabel(d)) + (d === c.prep + 2 || d === c.prep + 3 ? "（おすすめ）" : "") + "</option>").join("") + "</select>" +
+        '<label class="field-label" for="bkTime">時間</label><select id="bkTime" class="select">' +
+        mins.map((m) => '<option value="' + m + '"' + (cur.min === m ? " selected" : "") + ">" + T.fmtMin(m) + "</option>").join("") + "</select></div>" +
+        '<div class="sheet-foot"><button class="btn" data-act="saveBooking" data-arg="' + id + '">登録する</button></div>');
+    },
+    saveBooking(id) {
+      const S = T.S;
+      const day = Number(document.getElementById("bkDay").value);
+      const min = Number(document.getElementById("bkTime").value);
+      S.booking = { shopId: id, day, min };
+      S.review = null;
+      delete S.flags.remind; delete S.flags.reviewAsk;
+      S.banners = S.banners.filter((b) => b.id !== "remind" && b.id !== "review");
+      T.closeSheet();
+      T.aiSay(T.shop(id).name + "の予約、登録しました（" + T.dayLabel(day) + " " + T.fmtMin(min) + "）。当日の朝にお知らせしますね。つらい日の先にご褒美があると思うと、少し心強いですよね。");
+      T.toast("予約日時を登録しました");
+      T.checkTriggers();
+      T.render();
+    },
+    review(lv) {
+      const S = T.S;
+      S.review = { level: Number(lv), at: T.nowLabel() };
+      S.banners = S.banners.filter((b) => b.id !== "review");
+      T.addPoints(30, "ケアの振り返り");
+      T.aiSay(Number(lv) >= 4
+        ? "その軽さ、ぜひ覚えておいてください。我慢した3日間が、ちゃんとご褒美に変わりました。回復期はこの感覚を保つ時間です。"
+        : "振り返りありがとうございます。まだ重さが残る日もあります。今夜は湯船で温まって、早めに休みましょう。");
+      T.render();
+    },
+  });
+
+  /* ---------- 整いスコア ---------- */
+  T.screens.score = () => {
+    const S = T.S;
+    const c = T.course();
+    const last = Math.min(S.day, c.total);
+    const pts = [];
+    for (let d = 0; d <= last; d++) { const v = T.scoreOf(T.logFor(d)); if (v != null) pts.push({ d, v }); }
+    const base = T.baseScore();
+    const latest = pts.length ? pts[pts.length - 1] : null;
+    let valley = null;
+    pts.forEach((p) => { if (p.d > 0 && (!valley || p.v < valley.v)) valley = p; });
+    const parts = [];
+    if (T.completed()) {
+      const userDays = Object.keys(S.logs).length;
+      parts.push('<section class="card report"><p class="eyebrow">完走レポート</p><h2>' + e(c.length) + "、おつかれさまでした</h2>" +
+        '<div class="ba"><div><span class="fine">開始時</span><b class="num">' + base + '</b></div><span class="ba-arrow" aria-hidden="true">→</span><div><span class="fine">いま</span><b class="num">' + (latest ? latest.v : "-") + "</b></div></div>" +
+        '<ul class="report-list"><li>いちばんの谷：<b>' + (valley ? e(T.dayLabel(valley.d)) + "（" + valley.v + "）" : "-") + "</b></li>" +
+        (S.booking ? "<li>ご褒美ケア：<b>" + e(T.shop(S.booking.shopId).name) + "</b>" + (S.review ? "（施術後「" + ["重い", "やや重い", "ふつう", "軽い", "すっきり"][S.review.level - 1] + "」）" : "") + "</li>" : "") +
+        "<li>あなたが記録した日：<b class=\"num\">" + userDays + "日</b></li></ul>" +
+        '<button class="btn sm" data-act="go" data-arg="share">' + e(T.USER.partner) + "さんに完走を伝える</button></section>");
+    }
+    parts.push('<section class="card"><div class="card-hd"><h2>整いスコアの推移</h2><span class="fine num">' + e(c.name) + "・" + c.total + "日</span></div>" + chart(pts, c, valley) +
+      '<p class="fine">記録のない過去日はデモ用のサンプル値です。</p></section>');
+    parts.push('<section class="card"><div class="stat-row"><div><span class="fine">開始時</span><b class="num">' + base + '</b></div><div><span class="fine">' + (latest && latest.d === S.day ? "今日" : "最新") + '</span><b class="num">' + (latest ? latest.v : "-") + "</b></div>" +
+      '<div><span class="fine">谷</span><b class="num terra">' + (valley ? valley.v : "-") + "</b></div></div></section>");
+    const log = T.logFor(S.day) || T.logFor(Math.max(0, S.day - 1));
+    const bl = T.logFor(0);
+    if (log) {
+      parts.push('<section class="card"><div class="card-hd"><h2>項目ごとの変化</h2><span class="fine">開始時 → ' + (T.logFor(S.day) ? "今日" : "前日") + '</span></div><ul class="items">' +
+        T.LOG_ITEMS.map((it) => '<li><span class="it-l">' + it.label + '</span><span class="it-v">' + T.face(bl[it.key], 22) + '<span aria-hidden="true">→</span>' + T.face(log[it.key], 22) + '<span class="fine">' + e(it.levels[log[it.key] - 1]) + "</span></span></li>").join("") +
+        "</ul></section>");
+    }
+    if (!T.logFor(S.day) && S.onboarded) parts.push('<button class="btn" data-act="record">今日を10秒で記録</button>');
+    return { header: T.hd("整いスコア", "見える化"), body: '<div class="pad stack">' + parts.join("") + "</div>" };
+  };
+
+  function chart(pts, c, valley) {
+    const W = 340, H = 196, L = 30, R = 12, Tp = 22, B = 26;
+    const dmax = c.total + 0.5;
+    const x = (d) => L + (d / dmax) * (W - L - R);
+    const y = (v) => Tp + ((100 - v) / 80) * (H - Tp - B);
+    let g = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="整いスコアの推移">';
+    const bands = [["準備", 0.5, c.prep + 0.5, "prep"], ["実践", c.prep + 0.5, c.prep + c.fast + 0.5, "fast"], ["回復", c.prep + c.fast + 0.5, c.total + 0.5, "rec"]];
+    bands.forEach((b) => {
+      g += '<rect class="band ' + b[3] + '" x="' + x(b[1]) + '" y="' + Tp + '" width="' + (x(b[2]) - x(b[1])) + '" height="' + (H - Tp - B) + '"/>';
+      g += '<text class="band-l" x="' + (x(b[1]) + x(b[2])) / 2 + '" y="' + (Tp - 8) + '" text-anchor="middle">' + b[0] + "</text>";
+    });
+    [20, 40, 60, 80, 100].forEach((v) => {
+      g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    });
+    g += '<text class="ax" x="' + x(0) + '" y="' + (H - 8) + '" text-anchor="middle">開始</text><text class="ax" x="' + x(c.total) + '" y="' + (H - 8) + '" text-anchor="middle">' + c.total + "日</text>";
+    if (pts.length > 1) {
+      const line = pts.map((p, i) => (i ? "L" : "M") + x(p.d).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+      g += '<path class="area" d="' + line + " L" + x(pts[pts.length - 1].d).toFixed(1) + " " + y(20) + " L" + x(pts[0].d).toFixed(1) + " " + y(20) + ' Z"/>';
+      g += '<path class="line" d="' + line + '"/>';
+    }
+    if (valley) {
+      g += '<circle class="valley" cx="' + x(valley.d) + '" cy="' + y(valley.v) + '" r="5"/><text class="valley-l" x="' + x(valley.d) + '" y="' + (y(valley.v) + 18) + '" text-anchor="middle">谷 ' + valley.v + "</text>";
+    }
+    if (pts.length) {
+      const p = pts[pts.length - 1];
+      g += '<circle class="now" cx="' + x(p.d) + '" cy="' + y(p.v) + '" r="5.5"/><text class="now-l" x="' + Math.min(x(p.d), W - R - 10) + '" y="' + (y(p.v) - 10) + '" text-anchor="middle">' + p.v + "</text>";
+    }
+    return '<div class="chart-wrap">' + g + "</svg></div>";
+  }
+
+  /* ---------- 夫への共有（美咲さん側） ---------- */
+  T.screens.share = () => {
+    const S = T.S;
+    const p = T.phaseOf(S.day).phase;
+    const opts = [T.SHARE_MESSAGES[p], "今日は早めに寝たいな。子どものお風呂お願いできる？", "いつもありがとう。もうすぐ折り返しだよ"];
+    const msg = S.shareMsg && opts.indexOf(S.shareMsg) >= 0 ? S.shareMsg : opts[0];
+    return {
+      header: T.hd("夫に今日のようすを送る", "パートナー共有", { back: "home" }),
+      body: '<div class="pad stack"><section class="card"><h2 class="card-title">ひとことを選ぶ</h2><div class="msg-opts">' +
+        opts.map((o, i) => '<button class="msg-opt' + (o === msg ? " on" : "") + '" aria-pressed="' + (o === msg) + '" data-act="pickMsg" data-arg="' + i + '">' + e(o) + "</button>").join("") + "</div></section>" +
+        '<section class="card share-preview"><p class="fine">' + e(T.USER.partner) + "さんに届く内容</p><p class=\"sp-phase\">" + e(T.name()) + "さんは いま <b>" + e(T.dayLabel(S.day)) + "</b></p><p>「" + e(msg) + "」</p>" +
+        '<p class="fine">体重や細かい体調、スコアは共有されません。</p></section>' +
+        '<button class="btn" data-act="sendShare" data-arg="' + opts.indexOf(msg) + '">送る（デモ）</button>' +
+        '<button class="btn ghost" data-act="view" data-arg="partner">' + e(T.USER.partner) + "さんの画面で見る</button></div>",
+      after() { T._shareOpts = opts; },
+    };
+  };
+  Object.assign(T.actions, {
+    pickMsg(i) { T.S.shareMsg = T._shareOpts[Number(i)]; T.render(); },
+    sendShare(i) {
+      T.S.shareMsg = T._shareOpts[Number(i)];
+      T.S.shared = true;
+      T.toast(T.USER.partner + "さんの画面に表示しました（デモ）");
+      T.render();
+    },
+  });
+
+  /* ---------- ポイント ---------- */
+  T.screens.points = () => {
+    const S = T.S;
+    return {
+      header: T.hd("ポイント", "続けるほどおトク", { back: "home", noPoints: true }),
+      body: '<div class="pad stack"><section class="card pt-hero"><p class="fine">いまのポイント</p><p class="big num">' + S.points.toLocaleString() + "<span>pt</span></p></section>" +
+        T.dateCard() + '<section class="card"><h2 class="card-title">ためる</h2><ul class="kv">' + T.POINT_RULES.map((r) => "<li><span>" + r.label + '</span><b class="num">+' + r.pt + "pt</b></li>").join("") + "</ul></section>" +
+        T.wifeRewardCard() +
+        '<section class="card"><h2 class="card-title">履歴</h2><ul class="kv hist">' + S.history.slice(0, 12).map((h) => "<li><span>" + e(h.label) + '<small>' + e(h.at) + '</small></span><b class="num">' + (h.pt < 0 ? "" : "+") + h.pt + "</b></li>").join("") + "</ul></section></div>",
+    };
+  };
+
+  /* ---------- 夫（パートナー）の画面 ---------- */
+  T.screens.partnerView = () => {
+    const S = T.S;
+    const p = T.phaseOf(S.day).phase;
+    const guide = {
+      before: "これからプログラムが始まります。",
+      prep: "準備期です。夕食は家族の分から取り分けています。味付けの前に取り分けられるよう、協力してもらえると助かります。",
+      fast: "食事を休む3日間の実践期です。2日目がいちばんつらい日。夕食づくりや子どものお世話を代わるのが、いちばんの応援になります。",
+      rec: "回復期です。食事をゆっくり戻しています。脂っこい外食は少し先にしてあげてください。",
+      done: "プログラムを完走しました！ねぎらいの言葉を送りましょう。",
+    }[p];
+    const msg = S.shared ? (S.shareMsg || T.SHARE_MESSAGES[p]) : null;
+    return {
+      tabs: false,
+      header: '<div class="hd"><div class="hd-text"><p class="hd-eyebrow">' + e(T.USER.partner) + 'さん（夫）の画面</p><h1 class="hd-title">' + e(T.name()) + "さんを応援</h1></div>" +
+        '<button class="btn xs ghost" data-act="view" data-arg="user">戻る</button></div>',
+      body: '<div class="pad stack"><section class="card"><p class="sp-phase">' + e(T.name()) + "さんは いま <b>" + e(T.S.onboarded ? T.dayLabel(S.day) : "開始前") + "</b></p><p class=\"fine\">" + e(guide) + "</p></section>" +
+        '<section class="card"><h2 class="card-title">' + e(T.name()) + "さんから</h2>" + (msg ? '<p class="cheer-bubble in">' + e(msg) + "</p>" : '<p class="fine">まだ共有されていません。</p>') + "</section>" +
+        '<section class="card"><h2 class="card-title">応援スタンプを送る</h2><div class="cheer-grid">' +
+        T.CHEERS.map((c, i) => '<button class="cheer-btn" data-act="cheer" data-arg="' + i + '">' + e(c) + "</button>").join("") + "</div></section>" +
+        T.datePartnerSection() + T.partnerRewardSection() + '<section class="card"><h2 class="card-title">次のコースを贈る</h2><p class="fine">がんばった' + e(T.name()) + "さんへ、次回のコースや提携店のケアをギフトにできます。</p>" +
+        '<button class="btn sm ghost" data-act="gift">ギフトを選ぶ</button></section>' +
+        '<p class="fine center">体重や細かい体調は表示されません。</p></div>',
+    };
+  };
+  Object.assign(T.actions, {
+    cheer(i) {
+      const text = T.CHEERS[Number(i)];
+      T.S.cheers.push({ text, at: T.nowLabel() });
+      T.S.banners = T.S.banners.filter((b) => b.id !== "cheer");
+      T.S.banners.unshift({ id: "cheer", text: T.USER.partner + "さんから応援：「" + text + "」", go: "home" });
+      T.toast(T.name() + "さんに届きました");
+      T.render();
+    },
+    gift() { T.toast("デモのため購入は行いません"); },
+  });
+})();
+
+/* 体調別メニュー：ごはん画面のカードと、ホーム・記録結果の表示 */
+(function () {
+  const e = T.esc;
+  T.patternCard = (day) => {
+    const S = T.S;
+    const key = T.patternFor(day);
+    const auto = T.autoPattern(day);
+    const pat = T.MENU_PATTERNS[key];
+    const recorded = !!S.logs[day];
+    const manual = !!(S.menuPick && S.menuPick[day]);
+    return '<section class="card pat-card"><div class="card-hd"><h2>今日のメニュー</h2>' +
+      (manual ? '<button class="link" data-act="pickPattern" data-arg="auto">記録に合わせる</button>' : '<span class="pill">' + (recorded ? "記録から自動" : "未記録") + "</span>") + "</div>" +
+      '<p class="pat-name">' + e(pat.label) + "</p>" +
+      '<p class="fine">' + e(pat.reason) + "</p>" +
+      (recorded ? "" : '<button class="btn sm ghost" data-act="record">10秒記録でメニューを合わせる</button>') +
+      '<p class="fine pat-label">体調を選んで切り替える</p><div class="chips" role="group" aria-label="体調を選んでメニューを切り替える">' +
+      Object.keys(T.MENU_PATTERNS).map((k) => '<button class="chip' + (k === key ? " on" : "") + '" aria-pressed="' + (k === key) + '" data-act="pickPattern" data-arg="' + k + '">' +
+        e(T.MENU_PATTERNS[k].chip) + (recorded && k === auto ? "（記録）" : "") + "</button>").join("") + "</div>" +
+      '<p class="fine pat-label">' + (T.phaseOf(day).phase === "fast" && T.kitOn(day, { kit: true }) ? "実践期のキットには、体調別のアレンジ用素材が入っている想定です（仮）。" : "体調に合わせて、レシピも切り替わります。") + "</p>" + "</section>";
+  };
+  T.patternTip = (day) => { const p = T.MENU_PATTERNS[T.patternFor(day)]; return p && p.tip; };
+  T.patternPill = (day) => {
+    const k = T.patternFor(day);
+    return k === "standard" ? "" : '<span class="pill terra pat-pill">' + e(T.MENU_PATTERNS[k].label) + "</span>";
+  };
+  T.patternResult = (day) => {
+    if (!T.MEALS[T.phaseOf(day).phase]) return "";
+    const k = T.patternFor(day);
+    return '<div class="pat-result"><div><p class="fine">今日のごはん</p><p><b>' + e(T.MENU_PATTERNS[k].label) + "</b>" + (k === "standard" ? "" : "に切り替えました") + "</p></div>" +
+      '<button class="btn xs ghost" data-act="goMeals">メニューを見る</button></div>';
+  };
+  Object.assign(T.actions, {
+    pickPattern(k) {
+      T.S.menuPick = T.S.menuPick || {};
+      if (k === "auto") delete T.S.menuPick[T.S.day];
+      else T.S.menuPick[T.S.day] = k;
+      T.render();
+    },
+    goMeals() { T.closeSheet(); T.actions.go("meals"); },
+  });
+})();
+
+/* ふたりのデートプラン：美咲には「あること」だけ伝え、中身は夫の画面にだけ出す */
+(function () {
+  const e = T.esc;
+  const P = () => T.USER.partner, N = () => T.name();
+  /* デートの日付は「N日後」で。プログラム中ならフェーズも添える（完走後は日付ラベルがすべて「完了後」になるため） */
+  T.dateDayLabel = (d) => { const diff = d - T.S.day, rel = diff === 0 ? "今日" : diff > 0 ? diff + "日後" : -diff + "日前"; return d >= 1 && d <= T.course().total ? rel + "（" + T.dayLabel(d) + "）" : rel; };
+  const plan = () => { const d = T.S.datePlan; return d && Object.assign({ status: "confirmed" }, d); };
+  const item = (id) => T.DATE_PLANS.items.find((x) => x.id === id);
+  /* 夫のサポートptを先に使い、足りない分を美咲さんのptから（美咲さんの承認が必要） */
+  T.dateSplit = (cost) => { const sup = Math.min(T.S.support || 0, cost); return { sup, wife: cost - sup, ok: cost - sup <= T.S.points }; };
+
+  /* 美咲さんのポイント画面 */
+  T.dateCard = () => {
+    const d = plan();
+    let s = '<section class="card date-card"><h2 class="card-title">ふたりの時間のごほうび</h2><p class="fine">' + e(P()) + "さんの画面に、レストランや旅行のデートプランが届いています。" + e(P()) + "さんのサポートポイントと、あなたのポイントを合わせて使えます。あなたのポイントを使うときは、必ずあなたの承認が必要です。行き先は当日までのおたのしみ。</p>";
+    if (d && d.status === "pending") {
+      s += '<div class="approve"><p><b>' + e(P()) + "さんから確認が届いています</b></p>" +
+        '<p class="fine">' + e(T.dateDayLabel(d.day)) + "のデートに、あなたのポイントを <b class=\"num\">" + d.wife + "pt</b> 使ってもいいですか？（" + e(P()) + "さんのサポートポイント " + d.sup + "pt と合わせて使います）</p>" +
+        '<div class="row-btns"><button class="btn sm" data-act="approveDate">承認する</button><button class="btn sm ghost" data-act="declineDate">今回は見送る</button></div></div>';
+    } else if (d && d.status === "confirmed") {
+      s += '<p class="date-note">デートの予定があります：<b>' + e(T.dateDayLabel(d.day)) + "</b>（中身は当日のおたのしみ）</p>";
+    }
+    return s + "</section>";
+  };
+  /* 美咲さんのホーム（夫のカード内） */
+  T.homeDateNote = () => {
+    const d = plan();
+    if (!d || d.status === "declined") return "";
+    return d.status === "pending"
+      ? '<p class="date-note">' + e(P()) + 'さんから、デートのポイント利用の確認が届いています <button class="link" data-act="go" data-arg="points">確認する</button></p>'
+      : '<p class="date-note">デートの予定：<b>' + e(T.dateDayLabel(d.day)) + "</b>（中身は当日のおたのしみ）</p>";
+  };
+
+  /* サポートポイント（応援スタンプで1日1回だけ加算） */
+  T.addSupport = (key, pt) => {
+    const S = T.S;
+    S.supportLog = S.supportLog || {};
+    if (S.supportLog[S.day + ":" + key]) return 0;
+    S.supportLog[S.day + ":" + key] = true;
+    S.support = (S.support || 0) + pt;
+    return pt;
+  };
+
+  /* 夫の画面：ふたりのデートプラン */
+  T.datePartnerSection = () => {
+    const S = T.S, d = plan();
+    let s = '<section class="card"><div class="card-hd"><h2>ふたりのデートプラン</h2><span class="pill terra">' + e(N()) + "さんには非表示</span></div>" +
+      '<p class="fine">あなたのサポートポイントを先に使い、足りない分は' + e(N()) + "さんのポイントから使えます。" + e(N()) + "さんのポイントを使うときは、" + e(N()) + "さんの承認が必要です。行き先は" + e(N()) + "さんには届きません。</p>" +
+      '<ul class="kv"><li><span>あなたのサポートポイント<small>応援スタンプを送るとたまります（1日10ptまで）</small></span><b class="num">' + (S.support || 0) + "pt</b></li><li><span>" + e(N()) + 'さんのポイント</span><b class="num">' + S.points + "pt</b></li></ul>";
+    if (d) {
+      const p = item(d.id);
+      const st = { pending: e(N()) + "さんの承認待ち", confirmed: "計画済み", declined: "今回は見送り" }[d.status];
+      s += '<p class="date-note">' + st + "：<b>" + e(p.name) + "</b>　" + e(T.dateDayLabel(d.day)) + " " + T.fmtMin(d.min) +
+        (d.status === "declined" ? "<br>サポートポイントだけで足りるプランや、別の日で考えてみましょう。" : "") + "</p>";
+    }
+    return s + '<ul class="date-list">' + T.DATE_PLANS.items.map((p) => {
+      const x = T.dateSplit(p.pt);
+      return '<li><span class="pill' + (p.kind === "旅行" ? " terra" : "") + '" style="align-self:flex-start">' + p.kind + "</span><b>" + e(p.name) + '</b><span class="fine">' + e(p.detail) + "　" + e(p.perk) + '</span><span class="fine">クーポンコード ' + e(p.code) + "</span>" +
+        '<span class="date-cost num"><b>' + p.pt + "pt</b>（サポート " + x.sup + "pt" + (x.wife ? "＋" + e(N()) + "さん " + x.wife + "pt・承認が必要" : "でまかなえます") + "）</span>" +
+        '<button class="btn xs" data-act="datePlanForm" data-arg="' + p.id + '"' + (x.ok ? "" : " disabled") + ">" + (x.ok ? "この日に計画する" : "ポイントが足りません") + "</button></li>";
+    }).join("") + "</ul></section>";
+  };
+
+  Object.assign(T.actions, {
+    datePlanForm(id) {
+      const S = T.S, p = item(id), x = T.dateSplit(p.pt), days = [];
+      for (let d = S.day + 1; d <= S.day + 14; d++) days.push(d);
+      const mins = p.kind === "旅行" ? [600, 900] : [690, 720, 1080, 1140];
+      T.openSheet('<div class="sheet-hd"><div><h2>デートを計画する</h2><p class="fine">' + e(N()) + 'さんには行き先は届きません</p></div><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body"><p><b>' + e(p.name) + '</b></p><p class="fine">' + e(p.detail) + "　" + e(p.perk) + "</p>" +
+        '<label class="field-label" for="dpDay">日にち</label><select id="dpDay" class="select">' + days.map((d) => '<option value="' + d + '">' + e(T.dateDayLabel(d)) + "</option>").join("") + "</select>" +
+        '<label class="field-label" for="dpTime">' + (p.kind === "旅行" ? "出発" : "時間") + '</label><select id="dpTime" class="select">' + mins.map((m) => '<option value="' + m + '">' + T.fmtMin(m) + "</option>").join("") + "</select>" +
+        '<p class="field-label">使うポイント（' + p.pt + 'pt）</p><ul class="kv"><li><span>あなたのサポートポイント</span><b class="num">' + x.sup + "pt</b></li>" +
+        (x.wife ? "<li><span>" + e(N()) + 'さんのポイント<small>' + e(N()) + 'さんの承認が必要です</small></span><b class="num">' + x.wife + "pt</b></li>" : "") + "</ul>" +
+        '<p class="fine">子どもの預け先も、あわせて決めておきましょう。</p></div>' +
+        '<div class="sheet-foot"><button class="btn" data-act="saveDatePlan" data-arg="' + id + '">' + (x.wife ? e(N()) + "さんに承認をお願いする" : "計画を決める") + "</button></div>");
+    },
+    saveDatePlan(id) {
+      const S = T.S, p = item(id), x = T.dateSplit(p.pt);
+      if (!x.ok) return;
+      const d = { id, day: Number(document.getElementById("dpDay").value), min: Number(document.getElementById("dpTime").value), sup: x.sup, wife: x.wife };
+      S.banners = S.banners.filter((b) => b.id !== "date");
+      T.closeSheet();
+      if (x.wife) {
+        d.status = "pending";
+        S.banners.unshift({ id: "date", text: P() + "さんから、ふたりの時間のためのポイント利用の確認が届いています", go: "points" });
+        T.toast(N() + "さんに承認をお願いしました（行き先は届きません）");
+      } else {
+        d.status = "confirmed";
+        S.support -= x.sup;
+        S.banners.unshift({ id: "date", text: P() + "さんがデートを計画しました（中身は当日のおたのしみ）", go: "home" });
+        T.toast("計画しました。" + N() + "さんには「予定がある」ことだけ届きます（デモ）");
+      }
+      S.datePlan = d;
+      T.render();
+    },
+    approveDate() {
+      const S = T.S, d = plan();
+      if (!d || d.status !== "pending") return;
+      const wife = Math.min(d.wife, S.points), sup = Math.min(d.sup, S.support || 0);
+      S.points -= wife;
+      S.support = (S.support || 0) - sup;
+      S.history.unshift({ label: "ふたりのデートプラン（中身はおたのしみ）", pt: -wife, at: T.nowLabel() });
+      S.datePlan = Object.assign({}, d, { status: "confirmed" });
+      S.banners = S.banners.filter((b) => b.id !== "date");
+      T.toast("承認しました。" + P() + "さんに届きました");
+      T.render();
+    },
+    declineDate() {
+      const S = T.S, d = plan();
+      if (!d || d.status !== "pending") return;
+      S.datePlan = Object.assign({}, d, { status: "declined" });
+      S.banners = S.banners.filter((b) => b.id !== "date");
+      T.toast("今回は見送りました。" + P() + "さんに伝えました");
+      T.render();
+    },
+  });
+  /* 応援スタンプにも1日1回 +10pt */
+  const cheer = T.actions.cheer;
+  T.actions.cheer = (i) => { const add = T.addSupport("cheer", 10); cheer(i); if (add) T.toast(N() + "さんに届きました（サポート +10pt）"); };
+})();
+
+/* ---------- ポイント交換は夫（パートナー）の画面で ---------- */
+(() => {
+  const e = T.esc;
+  T.wifeRewardCard = () => {
+    const S = T.S, list = S.redeemed || [];
+    return '<section class="card"><h2 class="card-title">ポイントの使いみち</h2><p class="fine">ためたポイントは、' + e(T.USER.partner) + "さんの画面でケアのクーポンや次回コースなどのご褒美に交換されます。交換されると、ここにお知らせが届きます。</p>" +
+      (list.length ? '<ul class="kv">' + list.map((r) => "<li><span>" + e(r.name) + "<small>" + e(r.at) + '</small></span><b class="pill">' + e(T.USER.partner) + "さんから</b></li>").join("") + "</ul>" : "") + "</section>";
+  };
+  T.partnerRewardSection = () => {
+    const S = T.S, got = (n) => (S.redeemed || []).some((x) => x.name === n);
+    return '<section class="card"><div class="card-hd"><h2>ポイント交換</h2><span class="pill num">' + S.points.toLocaleString() + "pt</span></div>" +
+      '<p class="fine">' + e(T.name()) + "さんがためたポイントを、ご褒美に交換できます。交換すると" + e(T.name()) + "さんにお知らせが届きます。</p>" +
+      '<ul class="rewards">' + T.REWARDS.map((r, i) => "<li><span>" + e(r.name) + '<small class="num">' + r.pt + "pt</small></span>" +
+        (got(r.name) ? '<span class="pill">交換済み</span>' : '<button class="btn xs" data-act="redeem" data-arg="' + i + '"' + (S.points < r.pt ? " disabled" : "") + ">交換</button>") + "</li>").join("") + "</ul></section>";
+  };
+  T.actions.redeem = (i) => {
+    const S = T.S, r = T.REWARDS[Number(i)];
+    if (!r || S.points < r.pt) return;
+    S.redeemed = (S.redeemed || []).filter((x) => x.name !== r.name).concat([{ name: r.name, at: T.nowLabel() }]);
+    S.banners = S.banners.filter((b) => b.id !== "redeem");
+    S.banners.unshift({ id: "redeem", text: T.USER.partner + "さんがポイントを「" + r.name + "」に交換しました", go: r.name.indexOf("提携店") === 0 ? "care" : "points" });
+    T.toast(T.name() + "さんにお知らせしました（デモのためポイントは減りません）");
+    T.render();
+  };
+})();
+
+/* ---------- レシピと食事キットの契約 ---------- */
+(() => {
+  const e = T.esc;
+  T.recipeOf = (name) => {
+    const r = T.RECIPES[name];
+    if (!r) return null;
+    const b = T.RECIPE_BASE[r.b];
+    return { name, min: r.min || b.min, steps: r.steps || b.steps, tip: r.tip,
+      ing: r.ing.split("、").map((s) => { const i = s.lastIndexOf(" "); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)]; }) };
+  };
+  /* キットが届いていて、その食事がキットの対象なら true（回復食は回復期のはじめの数日だけ） */
+  T.kitOn = (day, m) => {
+    const k = T.S.kit;
+    if (!k || !m || !m.kit || day < k.delivery) return false;
+    const c = T.course();
+    return T.phaseOf(day).phase !== "rec" || day - c.prep - c.fast <= c.recKit;
+  };
+  const recipeBody = (r) => '<p class="recipe-h">材料（1人分）</p><ul class="kv recipe-ing">' + r.ing.map((x) => "<li><span>" + e(x[0]) + "</span><b>" + e(x[1]) + "</b></li>").join("") + "</ul>" +
+    '<p class="recipe-h">作り方</p><ol class="recipe-steps">' + r.steps.map((s) => "<li>" + e(s) + "</li>").join("") + "</ol>" +
+    (r.tip ? '<p class="fine pat-tip">ポイント：' + e(r.tip) + "</p>" : "");
+  T.kitCard = () => {
+    const S = T.S, c = T.course(), k = S.kit;
+    if (!k) {
+      return '<section class="card kit-card"><div class="card-hd"><h2>食事の用意</h2><span class="pill">レシピで手作り</span></div>' +
+        '<p class="fine">すべての食事にレシピがついているので、キットを買わなくても続けられます。忙しい時期は、温めるだけの食事キットも契約できます。</p>' +
+        '<button class="btn sm ghost" data-act="kitForm">食事キットを契約する</button></section>';
+    }
+    const dv = k.delivery, st = S.day >= dv ? 3 : S.day >= dv - 1 ? 2 : 1;
+    return '<section class="card kit-card"><div class="card-hd"><h2>食事キット</h2><span class="pill">' + ["", "注文確定", "発送済み", "お届け済み"][st] + "</span></div>" +
+      '<ol class="steps">' + ["注文確定", "発送", "お届け（" + T.dayLabel(dv) + "）"].map((s, i) => '<li class="' + (i < st ? "on" : "") + '">' + e(s) + "</li>").join("") + "</ol>" +
+      '<p class="fine">契約：<b>' + e(T.KIT_PLANS[k.plan].label) + "</b>　お届け内容：" + e(c.kit) + (k.plan === "sub" ? "＋毎月の「整える日」用 1日分" : "") + "</p>" +
+      '<p class="fine">届くまでの食事や、キットのない食事はレシピで作れます。</p>' +
+      '<button class="btn sm ghost" data-act="kitForm">契約内容を変更</button></section>';
+  };
+  Object.assign(T.actions, {
+    recipe(slot) {
+      const S = T.S, m = (T.mealsFor(T.phaseOf(S.day).phase, S.day) || []).find((x) => x.slot === slot), r = m && T.recipeOf(m.name);
+      if (!r) return;
+      const fast = T.phaseOf(S.day).phase === "fast";
+      T.openSheet('<div class="sheet-hd"><div><p class="fine">レシピ・約' + r.min + "分</p><h2>" + e(r.name) + '</h2></div><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body">' + recipeBody(r) +
+        (fast ? '<p class="fine">作り置きは冷蔵で2日が目安です。</p>' : "") +
+        (T.kitOn(S.day, m) ? '<p class="fine">キットが届いている日は、温めるだけでOKです。</p>' : "") + "</div>");
+    },
+    recipeSet(arg) {
+      const S = T.S, day = arg === "done" ? S.day : S.day + 1;
+      const list = T.MEALS.fast.map((b, i) => T.recipeOf((T.mealsFor("fast", day) || T.MEALS.fast)[i].name) || T.recipeOf(b.name)).filter(Boolean);
+      T.openSheet('<div class="sheet-hd"><div><p class="fine">非固形食・1日分（朝・昼・夜）</p><h2>' + (arg === "done" ? "整える日のレシピ" : "実践期のレシピ") + '</h2></div><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body">' + list.map((r) => '<div class="recipe-set"><p><b>' + e(r.name) + '</b>　<span class="fine">約' + r.min + "分</span></p>" + recipeBody(r) + "</div>").join("") +
+        '<p class="fine">ポタージュとブロスは冷蔵で2日が目安。3日目の分は冷凍しておくと安心です。</p></div>');
+    },
+    kitForm() {
+      const S = T.S, c = T.course(), k = S.kit, cur = k ? k.plan : "once";
+      const ended = S.day >= c.total, days = [];
+      if (!k || S.day < k.delivery) for (let d = S.day + 1; d <= Math.min(S.day + 3, c.total); d++) days.push(d);
+      T.openSheet('<div class="sheet-hd"><div><h2>' + (k ? "食事キットの契約" : "食事キットを契約する") + '</h2><p class="fine">レシピと同じメニューが、温めるだけで食べられます</p></div><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">×</button></div>' +
+        '<div class="sheet-body"><p class="field-label">プラン</p><div class="plan-opts">' +
+        Object.keys(T.KIT_PLANS).map((id) => { const off = ended && id === "once"; return '<label class="plan-opt' + (off ? " off" : "") + '"><input type="radio" name="kitPlan" value="' + id + '"' + ((ended ? id === "sub" : id === cur) ? " checked" : "") + (off ? " disabled" : "") + "><span><b>" + e(T.KIT_PLANS[id].label) + "</b><small>" + e(off ? "プログラム完走後は定期便のみです" : T.KIT_PLANS[id].desc) + "</small></span></label>"; }).join("") + "</div>" +
+        (days.length ? '<label class="field-label" for="kitDay">お届け日</label><select id="kitDay" class="select">' + days.map((d) => '<option value="' + d + '"' + (k && k.delivery === d ? " selected" : "") + ">" + e(T.dayLabel(d)) + "</option>").join("") + "</select>" : "") +
+        (ended ? "" : '<p class="fine">お届け内容：' + e(c.kit) + "</p>") + '<p class="fine">届くまでの食事は、レシピで作れます。</p></div>' +
+        '<div class="sheet-foot"><button class="btn" data-act="saveKit">' + (k ? "この内容に変更する" : "契約する") + "</button>" +
+        (k ? '<button class="btn ghost kit-cancel" data-act="cancelKit">解約してレシピで続ける</button>' : "") + "</div>");
+    },
+    saveKit() {
+      const S = T.S, sel = document.querySelector('input[name="kitPlan"]:checked'), dayEl = document.getElementById("kitDay");
+      const plan = sel && T.KIT_PLANS[sel.value] ? sel.value : "once";
+      const delivery = dayEl && Number(dayEl.value) ? Number(dayEl.value) : S.kit ? S.kit.delivery : S.day + 1;
+      const was = !!S.kit;
+      S.kit = { plan, delivery };
+      T.closeSheet();
+      T.toast(was ? "契約内容を変更しました（デモ）" : "食事キットを契約しました（デモ）");
+      T.render();
+    },
+    cancelKit() {
+      T.S.kit = null;
+      T.closeSheet();
+      T.toast("解約しました。レシピで続けられます（デモ）");
+      T.render();
+    },
+    obMeal(arg) { T.S.ob.meal = arg; T.render(); },
+    obKitPlan(arg) { T.S.ob.kitPlan = arg; T.render(); },
+  });
+})();
+
+</script>
+<script>
+/* chat.js */
+/* 「整える」MVPデモ: 伴走コンシェルジュAI（決めたセリフで応答） */
+(function () {
+  const e = T.esc;
+  let typing = false;
+
+  const RE = {
+    danger: /激しい頭痛|頭痛がひどい|頭が割れ|めまい|動悸|吐き気|吐きそう|倒れ|意識|ふらふら|ふらつ/,
+    hard: /つらい|辛い|しんどい|やめたい|やめよう|無理|お腹すいた|おなかすいた|お腹が空|空腹|ぼーっと|イライラ|だるい|頭が重|疲れ/,
+    sayu: /白湯/,
+    care: /(エステ|整体|ケア|予約).*(確認|いつ|何時)|明日のエステ/,
+    after: /軽い|すっきり|気持ちよかった|最高だった/,
+    recFood: /回復食|何を食べ|食べていい/,
+    dinner: /夕食|夕飯|晩ごはん|献立|ごはん|作る|料理|味見/,
+    done: /振り返り|完走|終わった/,
+    weight: /体重|痩せ|やせ|kg|キロ/,
+    thanks: /ありがとう|がんばる|頑張る/,
+  };
+
+  function careLine() {
+    const S = T.S;
+    const b = S.booking;
+    if (!b || T.isPast(b.day, b.min)) {
+      return T.phaseOf(S.day).phase === "fast" ? "\n実践2〜3日目にエステや整体を入れておくと、山場がご褒美に変わります。ケアのページから選べますよ。" : "";
+    }
+    const shop = T.shop(b.shopId);
+    const when = b.day === S.day ? "今日の" : b.day === S.day + 1 ? "明日の" : T.dayLabel(b.day) + "の";
+    return "\n" + when + Number(T.fmtMin(b.min).slice(0, 2)) + "時の" + shop.kind + "で、一気に流してもらえますよ✨";
+  }
+
+  T.reply = (text) => {
+    const S = T.S;
+    const p = T.phaseOf(S.day);
+    const nm = T.name() + "さん";
+    if (RE.danger.test(text)) {
+      return {
+        safety: true,
+        detect: "安全ガード：強い体調不良の訴え → 医療的な判断はせず、中止・休息・受診を案内",
+        text: "教えてくれてありがとうございます。めまいや強い頭痛、吐き気があるときは、無理をせずプログラムをいったん中止して、横になって休んでください。\n症状が続くときは、医療機関に相談してくださいね。続けるかどうかは、体が落ち着いてからいっしょに考えましょう。",
+      };
+    }
+    if (RE.care.test(text)) return { card: true };
+    if (RE.hard.test(text)) {
+      let open;
+      if (p.phase === "fast" && p.idx === 2 && S.min >= 720) open = nm + "、2日目の午後が一番つらいですよね。よくここまで頑張りました！\n今まさに体がデトックスモードに切り替わっているサインです。";
+      else if (p.phase === "fast") open = nm + "、実践" + p.idx + "日目、本当によく頑張っていますね。\n体が切り替わろうとしているサインです。";
+      else open = nm + "、毎日の家事やお仕事の中で、よく頑張っていますね。";
+      return {
+        detect: "自動検知：つらさを示す発言（好転反応の可能性）→ 正論ではなく、共感＋具体的ケアで即応",
+        text: open + "まずは温かい白湯を1杯飲んで、5分だけ目を閉じませんか？" + careLine(),
+      };
+    }
+    if (RE.sayu.test(text)) {
+      return { text: "白湯、飲めましたね！えらいです。体の内側から温まると、空腹の波も少しずつ落ち着いてきます。\n目を閉じて、深呼吸を3回だけしてみてください。" + careLine() };
+    }
+    if (RE.after.test(text)) {
+      return { text: "その軽さ、ぜひ覚えておいてください。我慢した日々が、ちゃんとご褒美に変わりました。\n回復期はこの感覚を保つ時間です。今夜は湯船でゆっくり温まりましょう。" };
+    }
+    if (RE.recFood.test(text)) {
+      return { text: "回復期は、おかゆやすり流しのようなやわらかいものから、よく噛んで少しずつ戻していきます。量は腹七分目が目安です。\n揚げ物や甘いものは、もう少し先にしましょう。" };
+    }
+    if (RE.dinner.test(text)) {
+      if (p.phase === "fast") {
+        return { text: "今日は家族の夕食づくり、お休みしてもいいんですよ。" + T.USER.partner + "さんにお願いするか、作り置きで十分です。\n味見は家族にまかせて、" + nm + "は19時の発酵ブロスをゆっくり味わってくださいね。" };
+      }
+      const f = T.FAMILY[S.day % T.FAMILY.length];
+      return {
+        detect: "家事との両立：家族の献立からの取り分けを提案",
+        text: "今夜は「" + f.family + "」はいかがでしょう（調理" + f.min + "分）。\n" + f.mine + "\n家族と同じ食卓で、無理なく整えられますよ。",
+      };
+    }
+    if (RE.done.test(text)) {
+      return { text: "完走、本当におめでとうございます。いちばんの谷だった日から、ここまで戻ってきました。\nスコアのページで振り返りレポートを見てみてください。この感覚を保つなら、月1回の「整える日」がおすすめです。" };
+    }
+    if (RE.weight.test(text)) {
+      return { text: "数字も気になりますよね。このプログラムでは体重より、朝のすっきり感や顔色を大事にしています。\n10秒記録の「からだ」と「むくみ・肌」がどう変わったか、スコアのページでいっしょに見てみませんか？" };
+    }
+    if (RE.thanks.test(text)) {
+      return { text: "こちらこそ、話してくれてありがとうございます。がんばりすぎず、整えるくらいがちょうどいいですよ。いつでも声をかけてくださいね。" };
+    }
+    const ctx = { prep: "準備期は、食事を少しずつ軽くしていく時期です", fast: "実践中は、温かいものをゆっくり飲むのがいちばんのケアです", rec: "回復期は、体の軽さを保ちながら食事を戻していく時期です", done: "完走した今の感覚を、ぜひ大事にしてください", before: "" }[p.phase];
+    return { text: "教えてくれてありがとうございます。" + ctx + "。\n困ったときは「つらい」とひとこと送ってくれれば、すぐにケアの方法をお伝えしますね。" };
+  };
+
+  function quickReplies() {
+    const S = T.S;
+    const p = T.phaseOf(S.day);
+    const b = S.booking;
+    const careQ = b && b.day === S.day + 1 ? "明日のエステを確認" : "ケアの予約を確認";
+    if (p.phase === "fast" && p.idx === 2) return ["お腹すいたし頭がぼーっとする…もうやめたいかも", "白湯を飲んだよ", careQ];
+    if (p.phase === "fast") return ["お腹すいた…", "白湯を飲んだよ", careQ];
+    if (p.phase === "prep") return ["今日の夕飯、何を作ろう？", "なんだかだるい", "体重も落ちるかな？"];
+    if (p.phase === "rec") return ["エステのあと体が軽い！", "回復食は何を食べればいい？", "今日の夕飯、何を作ろう？"];
+    if (p.phase === "done") return ["完走の振り返りをしたい", "ありがとう！"];
+    return [];
+  }
+
+  function bookingCard() {
+    const b = T.S.booking;
+    if (!b) {
+      return '<div class="msg-card"><p><b>ケアの予約はまだありません</b></p><p class="fine">いちばんつらい実践2〜3日目に入れておくのがおすすめです。</p><button class="btn xs" data-act="go" data-arg="care">提携店を見る</button></div>';
+    }
+    const s = T.shop(b.shopId);
+    return '<div class="msg-card"><p class="fine">予約中のケア</p><p><b>' + e(s.name) + '</b></p><p class="num">' + e(T.dayLabel(b.day)) + " " + T.fmtMin(b.min) + "</p><p class=\"fine\">" + e(s.menu) + "・クーポン " + e(s.coupon) + "</p>" +
+      '<button class="btn xs ghost" data-act="go" data-arg="care">ケアのページへ</button></div>';
+  }
+
+  const leaf = '<span class="ai-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0 7-7"/></svg></span>';
+
+  T.screens.chat = () => {
+    const S = T.S;
+    const items = S.chat.map((m) => {
+      if (m.role === "note") return '<li class="msg-note"><span>デモ注記</span>' + e(m.text) + "</li>";
+      if (m.role === "card") return '<li class="msg ai">' + leaf + bookingCard() + "</li>";
+      if (m.role === "me") return '<li class="msg me"><p>' + e(m.text) + "</p></li>";
+      return '<li class="msg ai">' + leaf + '<div><p data-mid="' + e(m.id || "") + '">' + e(m.text) + "</p>" +
+        '<span class="msg-at">' + (m.live ? '<span class="live-tag">Claude</span>' : "") + e(m.at || "") + "</span></div></li>";
+    }).join("");
+    const qr = typing ? [] : quickReplies();
+    return {
+      header: T.hd("伴走コンシェルジュAI", T.nowLabel()),
+      body: '<ol class="chat" aria-live="polite">' + (items || '<li class="msg-note"><span>デモ注記</span>まだメッセージはありません。</li>') +
+        (typing ? '<li class="msg ai">' + leaf + '<p class="typing" aria-label="入力中"><i></i><i></i><i></i></p></li>' : "") + "</ol>",
+      scrollBottom: true,
+      footer: '<div class="chat-foot">' + (qr.length ? '<div class="qr">' + qr.map((q, i) => '<button class="qr-btn" data-act="quick" data-arg="' + i + '">' + e(q) + "</button>").join("") + "</div>" : "") +
+        '<form class="chat-form" id="chatForm"><label class="sr" for="chatInput">メッセージ</label><input id="chatInput" class="chat-input" type="text" autocomplete="off" placeholder="いまの気持ちをひとこと" maxlength="200"' + (typing ? " disabled" : "") + ">" +
+        '<button class="send" type="submit" aria-label="送信"' + (typing ? " disabled" : "") + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form></div>',
+      after() { T._qr = qr; },
+    };
+  };
+
+  /* ---------- 実AI（Claude）への接続。使えなければ決めたセリフ ---------- */
+  let sampleFn = null;
+  T.aiStatus = "checking";
+  (async () => {
+    try {
+      const c = window.claude;
+      sampleFn = c && typeof c.use === "function" ? await c.use("sample") : null;
+    } catch (err) { sampleFn = null; }
+    T.aiStatus = sampleFn ? "ready" : "off";
+    T.render();
+  })();
+
+  function buildInput(r) {
+    const S = T.S;
+    const c = T.course();
+    const p = T.phaseOf(S.day);
+    const log = S.logs[S.day];
+    const logText = log && T.scoreOf(log) != null ? T.LOG_ITEMS.map((it) => it.label + "=" + it.levels[log[it.key] - 1]).join("、") : "今日はまだ記録なし";
+    const meals = T.mealsFor(p.phase, S.day);
+    const done = S.meals[S.day] || {};
+    const mealText = meals ? meals.map((m) => m.time + " " + m.name + (done[m.slot] ? "（済）" : "（まだ）")).join("、") : "なし";
+    const b = S.booking;
+    const shop = b && T.shop(b.shopId);
+    const bookText = b ? shop.name + "（" + shop.kind + "・" + shop.menu + "）" + T.dayLabel(b.day) + " " + T.fmtMin(b.min) + (T.isPast(b.day, b.min) ? "（施術済み）" : "（これから）") : "なし";
+    const f = T.FAMILY[S.day % T.FAMILY.length];
+    const cheer = S.cheers.length ? S.cheers[S.cheers.length - 1].text : "なし";
+    const sc = T.todayScore();
+    const rules = [
+      "あなたは「整える」伴走型ウェルネスプログラムのアプリにいる「伴走コンシェルジュAI」です。相手は佐藤美咲さん（38歳、共働き、子ども1人）。家事・育児・仕事に追われながら、食事を休めて心身を整えるプログラム（準備期→実践期＝3日間の非固形食ファスティング→回復期）に取り組んでいます。",
+      "",
+      "返信のルール:",
+      "- 共感が最優先。正論・指導・我慢の押しつけはしない。まず気持ちを受け止めて、ねぎらう。",
+      "- 具体的なケアを1つだけ提案する（例: 温かい白湯を1杯、5分だけ目を閉じる、湯船で温まる）。",
+      "- 2〜4文、150字程度。マークダウン・箇条書き・見出しは使わない。絵文字は使っても1つまで。",
+      "- 相手は「美咲さん」と呼ぶ。",
+      "- 医療的な診断や判断はしない。強い頭痛・めまい・動悸・吐き気などには、中止して休むこと、続くなら医療機関に相談することを最優先で伝える。",
+      "- 体重や減量の話題は、朝のすっきり感や顔色など「整える」観点に言い換える。",
+      "- 夕食の話題では、準備期・回復期なら家族の献立から味付け前に取り分ける方法を提案する。実践期なら、家族の夕食づくりは休んでよい、夫に頼ってよいと伝える。",
+      "- これから予約中のケア（エステ・整体）があるときは、楽しみな「ご褒美」として自然に触れる。",
+      "- 食事キットは任意。未契約の人にキットの購入を勧めない。作り方を聞かれたら、食事の画面のレシピを案内する。",
+      "- アプリにない機能や、ここにない店舗・商品を新しく作らない。",
+      "",
+      "いまの状況（アプリのデータ）:",
+      "- ゴール: " + c.goal + "（" + c.length + "、準備" + c.prep + "日・実践" + c.fast + "日・回復" + c.rec + "日）",
+      "- いま: " + T.nowLabel(),
+      "- 今日の食事: " + mealText,
+      "- 食事の用意: " + (S.kit ? "食事キット（" + T.KIT_PLANS[S.kit.plan].label + "）" : "レシピで手作り（キットは未契約）"),
+      "- 今日の10秒体調記録: " + logText,
+      "- 整いスコア: 開始時 " + T.baseScore() + " / 今日 " + (sc == null ? "未記録" : sc),
+      "- ケア予約: " + bookText,
+      "- 今夜の家族の献立の提案: " + f.family + "（取り分け方: " + f.mine + "）",
+      "- 夫（" + T.USER.partner + "さん）からの最新の応援: " + cheer,
+      "",
+      "このあとに続く会話の、最後の美咲さんの発言に対して、コンシェルジュとしての返信本文だけを書いてください。",
+    ].join("\n");
+    const turns = [{ role: "user", content: rules }];
+    S.chat.filter((m) => (m.role === "ai" || m.role === "me") && m.text).slice(-12)
+      .forEach((m) => turns.push({ role: m.role === "me" ? "user" : "assistant", content: m.text }));
+    if (r.detect) turns.push({ role: "user", content: "（アプリ側のメモ: " + r.detect + "）" });
+    return turns;
+  }
+
+  async function sendLive(r) {
+    const S = T.S;
+    const input = buildInput(r);
+    const msg = { role: "ai", text: "", at: T.nowLabel(), id: "m" + Date.now(), live: true };
+    let shown = false;
+    const show = (text) => {
+      msg.text = text;
+      if (!shown) { shown = true; typing = false; S.chat.push(msg); T.render(); return; }
+      const el = document.querySelector('[data-mid="' + msg.id + '"]');
+      if (el) el.textContent = text;
+      T.scrollChat();
+    };
+    try {
+      const res = await sampleFn(input, { modelTier: "quick", cache: false, onText: ({ text }) => show(text) });
+      show(res.text);
+    } catch (err) {
+      const code = err && err.code;
+      if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].indexOf(code) >= 0) {
+        sampleFn = null;
+        T.aiStatus = "off";
+      }
+      if (shown && err && err.text && code !== "refused") {
+        msg.text = err.text;
+      } else {
+        if (shown) S.chat.splice(S.chat.indexOf(msg), 1);
+        S.chat.push({ role: "note", text: "AIの応答を得られなかったため、決めたセリフで返しています" });
+        S.chat.push({ role: "ai", text: r.text, at: T.nowLabel() });
+      }
+    }
+    typing = false;
+    if (T.S === S) T.render();
+  }
+
+  function send(text) {
+    const t = String(text || "").trim();
+    if (!t || typing) return;
+    T.S.chat.push({ role: "me", text: t });
+    typing = true;
+    const r = T.reply(t);
+    if (T.S.aiMode === "live" && sampleFn && !r.card && !r.safety) {
+      if (r.detect) T.note(r.detect);
+      T.render();
+      sendLive(r);
+      return;
+    }
+    T.render();
+    setTimeout(() => {
+      typing = false;
+      if (r.detect) T.note(r.detect);
+      if (r.card) {
+        T.aiSay("予約の内容はこちらです。");
+        T.S.chat.push({ role: "card" });
+      } else {
+        T.aiSay(r.text);
+      }
+      T.render();
+      const inp = document.getElementById("chatInput");
+      if (inp && window.matchMedia("(min-width: 900px)").matches) inp.focus();
+    }, 1100);
+  }
+
+  T.actions.quick = (i) => send((T._qr || [])[Number(i)]);
+  document.addEventListener("submit", (ev) => {
+    if (ev.target && ev.target.id === "chatForm") {
+      ev.preventDefault();
+      const inp = document.getElementById("chatInput");
+      send(inp ? inp.value : "");
+    }
+  });
+})();
+
+</script>
+<script>
+(function () {
+  var wrap = document.getElementById("consoleWrap");
+  var mq = window.matchMedia("(min-width: 900px)");
+  function sync() { if (mq.matches) wrap.open = true; }
+  sync();
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+  T.render();
+})();
+</script>
+
+</body></html>
